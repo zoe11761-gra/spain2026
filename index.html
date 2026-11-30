@@ -1,0 +1,862 @@
+<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="apple-mobile-web-app-title" content="西班牙踩點">
+<meta name="theme-color" content="#FFFCF6">
+<style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
+</head><body>
+<title>西班牙踩點手帳</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Huninn&display=swap">
+<style>
+/* Layout: 日系繪本手帳 — 和紙白底、3px 墨灰粗框、平塗四色；單欄 iPhone、黏頂日期列、底部分頁 */
+:root{
+  --paper:#FFFCF6; --ink:#3E3A39; --muted:#857D7A; --white:#FFFFFF;
+  --coral:#F2A497; --yama:#F6D27A; --mizu:#A8D3E6; --take:#B9DAA5;
+  --coral-l:#FBE3DE; --yama-l:#FCF0CF; --mizu-l:#E2F1F7; --take-l:#E6F2DF;
+  --line:3px solid var(--ink); --r-lg:24px; --r-md:18px; --r-sm:14px;
+  --pop:0 4px 0 var(--ink);
+  --f:"Huninn","PingFang TC","Noto Sans TC",-apple-system,system-ui,sans-serif;
+  --tab-h:70px; color-scheme:light;
+}
+*{box-sizing:border-box}
+html,body{background:var(--paper)}
+body{color:var(--ink);font-family:var(--f);font-size:15.5px;line-height:1.6;-webkit-font-smoothing:antialiased;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));
+  padding-bottom:calc(var(--tab-h) + env(safe-area-inset-bottom,0px) + 28px)}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:30;background:var(--paper)}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px dashed var(--coral);outline-offset:3px}
+a{color:inherit}
+.wrap{max-width:520px;margin:0 auto}
+.num{font-variant-numeric:tabular-nums}
+
+.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:var(--paper);margin:0 calc(-1*max(16px,env(safe-area-inset-left,0px)));padding:10px max(16px,env(safe-area-inset-left,0px)) 10px;border-bottom:3px dashed color-mix(in srgb,var(--ink) 18%,transparent)}
+.top-row{display:flex;align-items:center;gap:10px;max-width:520px;margin:0 auto}
+.logo{width:42px;height:42px;flex:none}
+.brand{flex:1;min-width:0}
+.brand h1{margin:0;font-size:21px;font-weight:400;line-height:1.2;letter-spacing:.04em}
+.clocks{font-size:12px;color:var(--muted)}
+.clocks b{color:var(--ink);font-weight:400}
+.icon-btn{width:44px;height:44px;border-radius:var(--r-sm);border:var(--line);background:var(--white);display:grid;place-items:center;flex:none;box-shadow:0 3px 0 var(--ink)}
+.icon-btn svg{width:22px;height:22px}
+.chips{display:flex;gap:8px;overflow-x:auto;max-width:520px;margin:10px auto 0;padding:2px 2px 6px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;border:var(--line);background:var(--white);border-radius:var(--r-sm);padding:5px 10px 4px;text-align:center;min-width:58px;line-height:1.2}
+.chip .d{font-size:17px;display:block}
+.chip .w{font-size:11px;color:var(--muted)}
+.chip[aria-pressed="true"]{background:var(--coral);box-shadow:0 3px 0 var(--ink)}
+.chip[aria-pressed="true"] .w{color:var(--ink)}
+.chip.today::after{content:"今天";display:block;font-size:10px;background:var(--yama);border-radius:99px;margin-top:2px}
+
+.tabs{position:fixed;left:0;right:0;bottom:0;z-index:25;background:var(--white);border-top:var(--line);
+  padding:6px max(10px,env(safe-area-inset-right,0px)) calc(6px + env(safe-area-inset-bottom,0px)) max(10px,env(safe-area-inset-left,0px))}
+.tabs-in{display:grid;grid-template-columns:repeat(4,1fr);max-width:520px;margin:0 auto}
+.tab{border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:1px;padding:2px 0;font-size:12px;color:var(--muted)}
+.tab .ti{width:52px;height:32px;border-radius:99px;display:grid;place-items:center;border:2.5px solid transparent}
+.tab svg{width:26px;height:26px}
+.tab[aria-selected="true"]{color:var(--ink)}
+.tab[aria-selected="true"] .ti{background:var(--yama);border-color:var(--ink)}
+
+.view{display:flex;flex-direction:column;gap:16px;padding-top:14px}
+.card{background:var(--white);border:var(--line);border-radius:var(--r-lg);padding:16px}
+.label{font-size:12.5px;color:var(--muted);letter-spacing:.06em}
+.btn{border:var(--line);border-radius:var(--r-md);padding:10px 14px;font-size:15px;display:inline-flex;align-items:center;justify-content:center;gap:6px;text-decoration:none;background:var(--white);box-shadow:var(--pop);transition:transform .08s,box-shadow .08s;color:var(--ink)}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
+.btn svg{width:20px;height:20px;flex:none}
+.b-coral{background:var(--coral)} .b-yama{background:var(--yama)} .b-mizu{background:var(--mizu)} .b-take{background:var(--take)}
+.btn-block{width:100%}
+.row{display:flex;gap:8px;align-items:center}
+.between{justify-content:space-between}
+.muted{color:var(--muted)}
+.small{font-size:13px}
+h2.sec{margin:4px 4px -6px;font-size:18px;font-weight:400;display:flex;align-items:center;gap:8px}
+h2.sec::before{content:"";width:14px;height:14px;border-radius:50%;background:var(--coral);border:2.5px solid var(--ink)}
+
+.hero{background:var(--mizu-l);border:var(--line);border-radius:var(--r-lg);overflow:hidden}
+.hero svg.ill{display:block;width:100%;height:auto}
+.hero-body{background:var(--white);border-top:var(--line);padding:12px 16px 14px;display:flex;gap:12px;align-items:center}
+.daybadge{flex:none;width:62px;height:62px;border-radius:50%;background:var(--yama);border:var(--line);display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1}
+.daybadge small{font-size:10px;letter-spacing:.1em}
+.daybadge b{font-weight:400;font-size:26px}
+.hero h2{margin:0;font-size:18.5px;font-weight:400;line-height:1.4;text-wrap:balance}
+.hero .meta{font-size:12.5px;color:var(--muted)}
+.countdown{display:flex;align-items:center;gap:10px;background:var(--yama-l);border:var(--line);border-radius:var(--r-md);padding:10px 14px}
+.countdown b{font-weight:400;font-size:26px;color:#C9604F}
+.countdown svg{width:52px;height:30px;flex:none}
+
+.pass{display:grid;grid-template-columns:1fr auto;background:var(--white);border:var(--line);border-radius:var(--r-lg);overflow:hidden}
+.pass-main{padding:12px 16px;min-width:0}
+.pass-stub{padding:12px;border-left:3px dashed var(--ink);display:flex;flex-direction:column;justify-content:center;align-items:center;background:var(--mizu-l);min-width:86px;text-align:center}
+.pass-stub .fl{font-size:17px}
+.legs{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:10px}
+.iata{font-size:30px;line-height:1.1;letter-spacing:.04em}
+.iata-sub{font-size:12px;color:var(--muted)}
+.tline{height:3px;background:repeating-linear-gradient(90deg,var(--ink) 0 6px,transparent 6px 11px);position:relative}
+.tline svg{position:absolute;left:50%;top:50%;width:46px;height:26px;transform:translate(-50%,-60%)}
+.tt{font-size:17px}
+.plus1{font-size:11px;background:var(--coral);border-radius:99px;padding:0 5px;margin-left:3px;vertical-align:2px}
+.r{text-align:right}
+
+.mapcard{padding:0;overflow:hidden}
+.mapsvg{display:block;width:100%;height:auto;background:var(--take-l)}
+.map-foot{padding:12px;display:flex;gap:10px;flex-wrap:wrap;border-top:var(--line)}
+.map-foot .btn{flex:1;min-width:140px}
+
+.stops{display:flex;flex-direction:column}
+.stop{display:grid;grid-template-columns:38px 1fr;gap:12px;position:relative;padding-bottom:18px}
+.stop:not(:last-child)::before{content:"";position:absolute;left:17.5px;top:38px;bottom:2px;width:3px;background:repeating-linear-gradient(var(--ink) 0 5px,transparent 5px 10px);opacity:.35}
+.pin{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font-size:15px;border:var(--line);background:var(--white)}
+.stop.done .pin{background:var(--coral)}
+.stop.custom .pin{background:var(--take-l)}
+.stop.custom.done .pin{background:var(--take)}
+.pin svg{width:20px;height:20px}
+.stop-body{min-width:0;padding-top:4px}
+.stop-name{font-size:16.5px;line-height:1.35}
+.stop-es{font-size:12.5px;color:var(--muted);overflow-wrap:anywhere}
+.stop-desc{font-size:13.5px;color:var(--muted);margin-top:3px;overflow-wrap:anywhere}
+.stop-acts{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.pill{border:2.5px solid var(--ink);background:var(--white);border-radius:999px;padding:4px 12px;font-size:13px;display:inline-flex;gap:5px;align-items:center;text-decoration:none;color:var(--ink)}
+.pill svg{width:15px;height:15px}
+.pill.on{background:var(--coral-l)}
+.pill.on.auto{background:var(--mizu-l)}
+.tag{display:inline-block;font-size:11px;border:2px solid var(--ink);border-radius:99px;padding:0 7px;margin-left:6px;vertical-align:2px;background:var(--take)}
+.dist{font-size:12px;background:var(--mizu-l);border-radius:99px;padding:1px 8px;margin-left:6px;vertical-align:2px}
+.addplace{border:3px dashed var(--ink);background:var(--paper);border-radius:var(--r-md);padding:12px;display:flex;align-items:center;justify-content:center;gap:8px;width:100%;font-size:15px}
+.addplace svg{width:22px;height:22px}
+
+.meals{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.meal{border:2.5px solid var(--ink);border-radius:var(--r-sm);padding:8px 10px;min-width:0}
+.meal:nth-child(1){background:var(--yama-l)} .meal:nth-child(2){background:var(--take-l)} .meal:nth-child(3){background:var(--coral-l)}
+.meal .k{font-size:11.5px;color:var(--muted)}
+.meal .v{font-size:13.5px;line-height:1.35}
+.hotel{display:flex;gap:10px;align-items:center;margin-top:12px;font-size:14px}
+.hotel svg{width:30px;height:30px;flex:none}
+
+.spend-strip{display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--yama);border:var(--line);border-radius:var(--r-lg);padding:12px 14px 12px 18px;width:100%;text-align:left;box-shadow:var(--pop)}
+.spend-strip .amt{font-size:22px}
+
+.passport-head{display:flex;gap:14px;align-items:center}
+.passport-head svg{width:76px;height:76px;flex:none}
+.big{font-size:44px;line-height:1}
+.bar{height:14px;border-radius:99px;background:var(--paper);border:2.5px solid var(--ink);overflow:hidden;margin-top:8px}
+.bar>i{display:block;height:100%;background:var(--coral)}
+.gps-head{display:flex;align-items:center;gap:10px}
+.dot{width:14px;height:14px;border-radius:50%;background:var(--white);border:2.5px solid var(--ink);flex:none}
+.dot.live{background:var(--take);animation:pulse 1.6s infinite}
+@keyframes pulse{50%{transform:scale(1.3)}}
+.switch{margin-left:auto;width:58px;height:34px;border-radius:999px;background:var(--white);border:var(--line);position:relative;flex:none}
+.switch::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:var(--ink);transition:transform .2s}
+.switch[aria-checked="true"]{background:var(--take)}
+.switch[aria-checked="true"]::after{transform:translateX(24px)}
+.dwell{background:var(--yama-l);border:2.5px solid var(--ink);border-radius:var(--r-sm);padding:10px 12px;margin-top:10px}
+.dwell .bar>i{background:var(--yama)}
+.note{font-size:13px;color:var(--ink);background:var(--paper);border:2.5px dashed var(--ink);border-radius:var(--r-sm);padding:10px 12px;line-height:1.65;margin-top:10px}
+.stamps{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.stamp{aspect-ratio:1;max-width:100%;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:8px;border:3px dashed color-mix(in srgb,var(--ink) 45%,transparent);color:var(--muted);background:var(--white);position:relative}
+.stamp .sn{font-size:12.5px;line-height:1.25;overflow-wrap:anywhere}
+.stamp .sd{font-size:10.5px;margin-top:3px;line-height:1.3}
+.stamp.got{border:var(--line);color:var(--ink);box-shadow:inset 0 0 0 4px var(--white),inset 0 0 0 6px var(--ink)}
+.stamp.got.c0{background:var(--coral)} .stamp.got.c1{background:var(--yama)} .stamp.got.c2{background:var(--mizu)} .stamp.got.c3{background:var(--take)}
+.stamp.new{animation:thud .55s cubic-bezier(.2,1.6,.4,1)}
+@keyframes thud{0%{transform:scale(1.8) rotate(var(--rot,0deg));opacity:0}100%{transform:scale(1) rotate(var(--rot,0deg));opacity:1}}
+.daygroup{display:flex;flex-direction:column;gap:10px}
+.daygroup h3{margin:0;font-size:14px;font-weight:400;display:flex;align-items:center;gap:8px}
+.daygroup h3 span{background:var(--ink);color:var(--paper);border-radius:99px;padding:0 9px;font-size:12px}
+.log{display:flex;flex-direction:column}
+.logrow{display:grid;grid-template-columns:64px 1fr auto;gap:10px;align-items:center;padding:9px 0;border-bottom:2px dashed color-mix(in srgb,var(--ink) 25%,transparent)}
+.logrow:last-child{border-bottom:0}
+.logrow .when{font-size:12px;line-height:1.2;text-align:center;background:var(--yama-l);border:2px solid var(--ink);border-radius:12px;padding:4px 2px}
+.logrow .when b{display:block;font-weight:400;font-size:16px}
+.logrow .wn{min-width:0;overflow-wrap:anywhere;font-size:14.5px;line-height:1.35}
+.logrow .tz{font-size:11.5px;color:var(--muted)}
+.mode{font-size:11.5px;border:2px solid var(--ink);border-radius:99px;padding:0 8px;white-space:nowrap}
+.mode.auto{background:var(--mizu)} .mode.manual{background:var(--coral)}
+
+.seg{display:inline-grid;grid-auto-flow:column;border:2.5px solid var(--ink);border-radius:14px;overflow:hidden;background:var(--white)}
+.seg button{border:0;background:none;padding:5px 11px;font-size:13.5px}
+.seg button+button{border-left:2.5px solid var(--ink)}
+.seg button[aria-pressed="true"]{background:var(--mizu)}
+.total-big{font-size:36px;line-height:1.15;margin-top:6px;overflow-wrap:anywhere}
+.total-sub{font-size:13px;color:var(--muted)}
+.list{display:flex;flex-direction:column}
+.item{display:grid;grid-template-columns:42px 1fr auto;gap:10px;align-items:center;padding:10px 0;border:0;border-bottom:2px dashed color-mix(in srgb,var(--ink) 25%,transparent);background:none;text-align:left;width:100%}
+.item:last-child{border-bottom:0}
+.cat-ic{width:42px;height:42px;border-radius:14px;display:grid;place-items:center;font-size:13px;border:2.5px solid var(--ink)}
+.item .t{font-size:15px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block}
+.item .s{font-size:12px;color:var(--muted)}
+.item .a{text-align:right;font-size:15.5px}
+.item .a small{display:block;font-size:11.5px;color:var(--muted)}
+.empty{text-align:center;padding:10px 8px 6px;color:var(--muted);font-size:14px}
+.empty svg{width:120px;height:80px;display:block;margin:0 auto 6px}
+.empty b{display:block;color:var(--ink);font-weight:400;font-size:16px}
+
+.hbars{display:flex;flex-direction:column;gap:12px}
+.hbar .lab{display:flex;justify-content:space-between;font-size:14px;gap:8px}
+.hbar .track{height:16px;border-radius:99px;background:var(--paper);border:2.5px solid var(--ink);margin-top:4px;overflow:hidden}
+.hbar .track i{display:block;height:100%}
+.vbars{display:grid;grid-template-columns:repeat(10,1fr);gap:5px;align-items:end;height:160px;padding-top:20px;border-bottom:3px solid var(--ink)}
+.vbar{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:3px;min-width:0}
+.vbar i{display:block;width:100%;max-width:24px;border:2.5px solid var(--ink);border-bottom:0;border-radius:8px 8px 0 0;background:var(--mizu)}
+.vbar.sel i{background:var(--coral)}
+.vbar em{font-style:normal;font-size:10px;white-space:nowrap}
+.vlabs{display:grid;grid-template-columns:repeat(10,1fr);gap:5px;font-size:11px;color:var(--muted);text-align:center;margin-top:4px}
+.curgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.curbox{border:2.5px solid var(--ink);border-radius:var(--r-sm);padding:8px 10px;min-width:0}
+.curbox:nth-child(1){background:var(--coral-l)} .curbox:nth-child(2){background:var(--take-l)} .curbox:nth-child(3){background:var(--mizu-l)}
+.curbox .k{font-size:12px;color:var(--muted)}
+.curbox .v{font-size:16px;overflow-wrap:anywhere}
+
+.backdrop{position:fixed;inset:0;background:rgba(62,58,57,.35);z-index:40;opacity:0;transition:opacity .2s}
+.backdrop.show{opacity:1}
+.sheet{position:fixed;left:0;right:0;bottom:0;z-index:41;background:var(--paper);border-top:var(--line);border-radius:28px 28px 0 0;max-height:90vh;overflow-y:auto;
+  padding:10px max(16px,env(safe-area-inset-right,0px)) calc(20px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));transform:translateY(105%);transition:transform .25s cubic-bezier(.2,.8,.2,1)}
+.sheet.show{transform:none}
+.sheet-in{max-width:520px;margin:0 auto;display:flex;flex-direction:column;gap:14px}
+.sheet-x{position:absolute;top:12px;right:max(14px,env(safe-area-inset-right,0px));width:38px;height:38px;border-radius:50%;border:2.5px solid var(--ink);background:var(--white);font-size:22px;line-height:1;display:grid;place-items:center;padding:0}
+.grab{width:46px;height:6px;border-radius:9px;background:var(--ink);opacity:.3;margin:0 auto 2px}
+.sheet h3{margin:0;font-size:20px;font-weight:400}
+.field label,.flabel{display:block;font-size:13px;color:var(--muted);margin-bottom:6px}
+.input{width:100%;border:var(--line);background:var(--white);border-radius:var(--r-sm);padding:10px 12px;font-size:16px}
+textarea.input{resize:vertical;min-height:64px}
+.amount-in{font-size:30px;padding:8px 12px}
+.catchips{display:flex;flex-wrap:wrap;gap:7px}
+.catchips button{border:2.5px solid var(--ink);background:var(--white);border-radius:999px;padding:5px 13px;font-size:14px}
+.catchips button[aria-pressed="true"]{background:var(--yama)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.two>*{min-width:0}
+.check{display:flex;align-items:center;gap:10px;font-size:15px}
+.check input{width:24px;height:24px;accent-color:#F2A497}
+.got-ll{font-size:13px;background:var(--take-l);border:2px solid var(--ink);border-radius:12px;padding:6px 10px}
+.setlist{display:flex;flex-direction:column;gap:10px}
+
+.toast{position:fixed;left:50%;bottom:calc(var(--tab-h) + env(safe-area-inset-bottom,0px) + 18px);transform:translate(-50%,20px);z-index:70;background:var(--white);border:var(--line);padding:9px 16px;border-radius:999px;font-size:14.5px;opacity:0;transition:.25s;pointer-events:none;max-width:calc(100% - 32px);box-shadow:var(--pop)}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+
+.cine{position:fixed;inset:0;z-index:60;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;
+  padding:calc(24px + env(safe-area-inset-top,0px)) max(22px,env(safe-area-inset-right,0px)) calc(24px + env(safe-area-inset-bottom,0px)) max(22px,env(safe-area-inset-left,0px));transition:opacity .5s}
+.cine.hide{opacity:0;pointer-events:none}
+.cine.intro{background:var(--mizu)}
+.cine.outro{background:var(--yama)}
+.cine .scene{position:absolute;left:0;right:0;bottom:0;width:100%;height:34vh}
+.cine .cl{position:absolute;width:90px;height:66px;animation:drift 14s linear infinite alternate}
+@keyframes drift{from{translate:-20px 0}to{translate:30px 0}}
+.cine .flyer{position:absolute;top:14%;left:-150px;width:140px;height:78px;animation:fly 3.4s cubic-bezier(.45,0,.3,1) .2s forwards}
+@keyframes fly{0%{transform:translate(0,50px) rotate(-8deg)}100%{transform:translate(calc(100vw + 300px),-30px) rotate(-8deg)}}
+.cine .lander{position:absolute;top:8%;right:-150px;width:140px;height:78px;animation:land 3.4s cubic-bezier(.3,0,.2,1) .2s forwards}
+@keyframes land{0%{transform:translate(0,0) scaleX(-1) rotate(-10deg)}80%{opacity:1}100%{transform:translate(calc(-100vw - 300px),24vh) scaleX(-1) rotate(-6deg);opacity:0}}
+.cine .panel{position:relative;background:var(--paper);border:var(--line);border-radius:28px;padding:20px 18px 18px;width:min(340px,100%);box-shadow:0 6px 0 var(--ink);opacity:0;animation:pop .6s cubic-bezier(.2,1.4,.4,1) 1.2s forwards;margin-bottom:14vh}
+@keyframes pop{from{opacity:0;transform:translateY(24px) scale(.92)}to{opacity:1;transform:none}}
+.cine .hola{font-size:clamp(24px,7.5vw,32px);line-height:1.2}
+.cine .zh{font-size:clamp(34px,11vw,48px);line-height:1.15;letter-spacing:.12em;margin-top:2px}
+.cine .sub{font-size:12px;color:var(--muted);letter-spacing:.1em;margin-top:6px}
+.cine .ticket{margin-top:14px;background:var(--white);border:2.5px solid var(--ink);border-radius:16px;display:grid;grid-template-columns:1fr auto;text-align:left}
+.cine .ticket .tm{padding:8px 12px}
+.cine .ticket .ts{padding:8px 10px;border-left:2.5px dashed var(--ink);font-size:12px;display:flex;flex-direction:column;justify-content:center;background:var(--mizu-l);border-radius:0 14px 14px 0}
+.cine .ticket .route{font-size:22px;letter-spacing:.06em}
+.cine .ticket .meta{font-size:11.5px;color:var(--muted)}
+.cine .bigstamp{position:absolute;right:-18px;top:-38px;width:92px;height:92px;border-radius:50%;border:var(--line);background:var(--coral);box-shadow:inset 0 0 0 4px var(--coral),inset 0 0 0 6.5px var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.15;opacity:0;transform:scale(2) rotate(-14deg);animation:stampin .45s cubic-bezier(.2,1.5,.4,1) 2.4s forwards}
+.cine .bigstamp b{font-weight:400;font-size:15px;letter-spacing:.06em}
+.cine .bigstamp span{font-size:10px}
+@keyframes stampin{to{opacity:1;transform:scale(1) rotate(-14deg)}}
+.cine .go{margin-top:14px;width:100%}
+.cine .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:14px}
+.cine .stats div{background:var(--white);border:2.5px solid var(--ink);border-radius:14px;padding:6px 4px}
+.cine .stats b{display:block;font-weight:400;font-size:19px}
+.cine .stats span{font-size:11px;color:var(--muted)}
+.cine .skip{position:absolute;top:calc(14px + env(safe-area-inset-top,0px));right:max(14px,env(safe-area-inset-right,0px));background:var(--white);border:2.5px solid var(--ink);border-radius:999px;padding:4px 14px;font-size:13px;z-index:2}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;animation-delay:0s!important;transition-duration:.01ms!important}
+  .cine .flyer,.cine .lander{display:none}
+}
+</style>
+
+<header class="top">
+  <div class="top-row">
+    <svg class="logo" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="21" fill="#F6D27A" stroke="#3E3A39" stroke-width="3"/><path d="M24 36s-9-7.6-9-14.2a9 9 0 0 1 18 0C33 28.4 24 36 24 36z" fill="#F2A497" stroke="#3E3A39" stroke-width="3" stroke-linejoin="round"/><circle cx="24" cy="21.5" r="3.4" fill="#FFFCF6" stroke="#3E3A39" stroke-width="2.5"/></svg>
+    <div class="brand">
+      <h1>西班牙踩點手帳</h1>
+      <div class="clocks num" id="clocks">台北 --:-- · 西班牙 --:--</div>
+    </div>
+    <button class="icon-btn" id="btnInfo" aria-label="出團資訊">
+      <svg viewBox="0 0 24 24" fill="none" stroke="#3E3A39" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="7" width="16" height="13" rx="3"/><path d="M9 7V5a1.5 1.5 0 0 1 1.5-1.5h3A1.5 1.5 0 0 1 15 5v2M4 12h16"/></svg>
+    </button>
+    <button class="icon-btn" id="btnSettings" aria-label="設定">
+      <svg viewBox="0 0 24 24" fill="none" stroke="#3E3A39" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2.3"/><circle cx="10" cy="17" r="2.3"/></svg>
+    </button>
+  </div>
+  <div class="chips" id="chips" role="toolbar" aria-label="選擇日期"></div>
+</header>
+
+<main class="wrap" id="main"></main>
+
+<nav class="tabs" aria-label="主選單">
+  <div class="tabs-in" role="tablist">
+    <button class="tab" role="tab" data-tab="plan" aria-selected="true"><span class="ti"><svg viewBox="0 0 24 24" fill="none" stroke="#3E3A39" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2z"/><path d="M9 4v14M15 6v14"/></svg></span>行程地圖</button>
+    <button class="tab" role="tab" data-tab="stamps" aria-selected="false"><span class="ti"><svg viewBox="0 0 24 24" fill="none" stroke="#3E3A39" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="5" stroke-dasharray="2.5 2.5"/></svg></span>踩點護照</button>
+    <button class="tab" role="tab" data-tab="wallet" aria-selected="false"><span class="ti"><svg viewBox="0 0 24 24" fill="none" stroke="#3E3A39" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="18" height="13" rx="3.5"/><path d="M16 13.5h2M6 7l9-3 2 3"/></svg></span>每日花費</button>
+    <button class="tab" role="tab" data-tab="report" aria-selected="false"><span class="ti"><svg viewBox="0 0 24 24" fill="none" stroke="#3E3A39" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6M9 16h3"/></svg></span>總明細</button>
+  </div>
+</nav>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<div id="layer"></div>
+
+<script>
+(function(){
+"use strict";
+/* ================= 插畫 ================= */
+const INK="#3E3A39",CO="#F2A497",YA="#F6D27A",MI="#A8D3E6",TA="#B9DAA5",WH="#FFFCF6",COL="#FBE3DE",YAL="#FCF0CF",MIL="#E2F1F7",TAL="#E6F2DF";
+const K=`stroke="${INK}" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"`;
+const K2=`stroke="${INK}" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"`;
+function cloud(x,y,s=1){const c=[[0,0,11],[15,-8,14],[31,-1,11]];const base=`<rect x="-6" y="-2" width="44" height="12" rx="6"/>`;
+  return `<g transform="translate(${x} ${y}) scale(${s})"><g fill="${INK}" stroke="${INK}" stroke-width="6">${c.map(([a,b,r])=>`<circle cx="${a}" cy="${b}" r="${r}"/>`).join("")}${base}</g><g fill="#fff">${c.map(([a,b,r])=>`<circle cx="${a}" cy="${b}" r="${r}"/>`).join("")}${base}</g></g>`}
+function sun(x,y,r=15){let rays="";for(let i=0;i<8;i++){const a=i*Math.PI/4,c=Math.cos(a),s=Math.sin(a);rays+=`<line x1="${(x+c*(r+5)).toFixed(1)}" y1="${(y+s*(r+5)).toFixed(1)}" x2="${(x+c*(r+11)).toFixed(1)}" y2="${(y+s*(r+11)).toFixed(1)}"/>`}
+  return `<g ${K}>${rays}</g><circle cx="${x}" cy="${y}" r="${r}" fill="${YA}" ${K}/>`}
+function plane(x,y,s=1,rot=0){return `<g transform="translate(${x} ${y}) rotate(${rot}) scale(${s})">
+  <path d="M8 2 L-2 -20 H11 L26 2 Z" fill="${CO}" ${K}/>
+  <path d="M8 0 H80 Q106 2 106 11 Q104 20 84 20 H8 Q0 20 0 10 Q0 0 8 0Z" fill="#fff" ${K}/>
+  <path d="M90 5 Q98 6 102 11 H90Z" fill="${MI}" ${K2}/>
+  ${[30,42,54,66].map(v=>`<circle cx="${v}" cy="9" r="2.8" fill="${MI}" stroke="${INK}" stroke-width="2"/>`).join("")}
+  <path d="M38 14 L26 34 H42 L62 14 Z" fill="${MI}" ${K}/></g>`}
+function t101(x,y,s=1){let g=`<rect x="-15" y="-14" width="30" height="14" fill="${MI}" ${K}/>`,yy=-14;
+  for(let i=0;i<7;i++){g+=`<path d="M-9 ${yy} L-13 ${yy-10} H13 L9 ${yy}Z" fill="${i%2?MIL:MI}" ${K2}/>`;yy-=10}
+  g+=`<rect x="-6" y="${yy-8}" width="12" height="8" fill="${MI}" ${K2}/><line x1="0" y1="${yy-8}" x2="0" y2="${yy-26}" ${K}/>`;
+  return `<g transform="translate(${x} ${y}) scale(${s})">${g}</g>`}
+function ground(c=TA,y=116){return `<path d="M-4 ${y} Q80 ${y-12} 160 ${y-2} T324 ${y-6} V144 H-4z" fill="${c}" ${K}/>`}
+function mill(x,y,s=1,r=18){return `<g transform="translate(${x} ${y}) scale(${s})">
+  <path d="M-12 0 L-9 -36 H9 L12 0Z" fill="#fff" ${K}/><path d="M-3 0 V-9 a3 3 0 0 1 6 0 V0" fill="${MI}" ${K2}/>
+  <path d="M-11 -36 L0 -50 L11 -36Z" fill="${INK}" ${K}/>
+  <g transform="translate(0 -40) rotate(${r})">${[0,90,180,270].map(a=>`<g transform="rotate(${a})"><rect x="-3.5" y="-38" width="9" height="34" fill="${YAL}" ${K2}/><line x1="1" y1="-38" x2="1" y2="-4" stroke="${INK}" stroke-width="1.5"/></g>`).join("")}<circle r="4" fill="${CO}" ${K2}/></g></g>`}
+const ILL={
+ taipei:()=>`${sun(270,34)}${cloud(40,40)}${cloud(180,30,.8)}${ground(TA,120)}${t101(70,120,1.05)}${plane(150,78,.85,-14)}`,
+ segovia:()=>{let a="",u="";for(let i=0;i<9;i++){const x=24+i*31;a+=`<path d="M${x} 124 V92 a11.5 11.5 0 0 1 23 0 V124" fill="${MIL}" ${K2}/>`}
+   for(let i=0;i<18;i++){const x=(22+i*15.6).toFixed(1);u+=`<path d="M${x} 72 V58 a5.5 5.5 0 0 1 11 0 V72Z" fill="${MIL}" ${K2}/>`}
+   return `${sun(286,26,12)}${cloud(40,26,.8)}<rect x="14" y="46" width="292" height="78" rx="4" fill="${YA}" ${K}/>${u}<line x1="14" y1="78" x2="306" y2="78" ${K}/>${a}${ground(TA,124)}`},
+ avila:()=>{let t="",cr="";[44,124,204,284].forEach(x=>{t+=`<rect x="${x-17}" y="54" width="34" height="70" rx="4" fill="${YA}" ${K}/>`;for(let i=0;i<3;i++)t+=`<rect x="${x-16+i*12}" y="46" width="8" height="9" fill="${YA}" ${K2}/>`});
+   for(let x=4;x<320;x+=13)cr+=`<rect x="${x}" y="62" width="7" height="8" fill="${YAL}" ${K2}/>`;
+   return `${cloud(150,30,.9)}${sun(40,30,12)}${cr}<rect x="-4" y="70" width="328" height="56" fill="${YAL}" ${K}/>${t}<path d="M150 124 V100 a14 14 0 0 1 28 0 V124" fill="${INK}" ${K}/>${ground(TA,124)}`},
+ mancha:()=>`${sun(280,30,13)}${cloud(30,34,.8)}${cloud(160,22,.6)}<path d="M-4 128 Q160 52 324 128 V144 H-4z" fill="${TA}" ${K}/><path d="M-4 134 Q70 112 160 130 T324 128 V144H-4z" fill="${YA}" ${K}/>${mill(82,110,.85,10)}${mill(160,86,1,40)}${mill(240,108,.85,25)}`,
+ madrid:()=>{let w="";for(let r=0;r<2;r++)for(let i=0;i<9;i++){if(i>=3&&i<=5)continue;const x=56+i*24;w+=`<rect x="${x}" y="${80+r*18}" width="9" height="12" rx="4" fill="${MI}" ${K2}/>`}
+   return `${sun(292,28,11)}${cloud(24,32,.75)}<rect x="40" y="68" width="240" height="56" fill="#fff" ${K}/><rect x="126" y="52" width="68" height="72" fill="${YAL}" ${K}/>${w}
+   <rect x="138" y="64" width="10" height="14" rx="5" fill="${MI}" ${K2}/><rect x="172" y="64" width="10" height="14" rx="5" fill="${MI}" ${K2}/><path d="M148 124 V102 a12 12 0 0 1 24 0 V124" fill="${MI}" ${K}/>
+   <line x1="160" y1="52" x2="160" y2="18" ${K}/><rect x="160" y="18" width="28" height="18" fill="${CO}" ${K2}/><rect x="161.5" y="24" width="25" height="6" fill="${YA}"/>
+   <path d="M-4 124 H324 V144 H-4z" fill="${TA}" ${K}/>`},
+ train:()=>{let w="";for(let i=0;i<6;i++)w+=`<rect x="${52+i*30}" y="80" width="20" height="13" rx="5" fill="${MI}" ${K2}/>`;let sl="";for(let x=6;x<320;x+=18)sl+=`<line x1="${x}" y1="132" x2="${x+8}" y2="132" ${K2}/>`;
+   return `${cloud(60,32,.8)}${cloud(220,26,.7)}<line x1="-4" y1="126" x2="324" y2="126" ${K}/>${sl}
+   <path d="M34 116 V76 Q34 68 42 68 H232 Q286 70 304 110 Q305 116 298 116Z" fill="#fff" ${K}/><path d="M35 104 H297 Q300 108 299 112 Q298 115 294 115 H35Z" fill="${CO}"/><line x1="34" y1="104" x2="297" y2="104" ${K2}/>
+   <path d="M246 74 Q276 78 290 98 H252Z" fill="${MI}" ${K2}/>${w}${[70,110,200,240].map(x=>`<circle cx="${x}" cy="119" r="6" fill="${INK}"/>`).join("")}
+   <g stroke="${INK}" stroke-width="3" stroke-linecap="round" opacity=".5"><line x1="4" y1="82" x2="22" y2="82"/><line x1="10" y1="94" x2="26" y2="94"/></g>`},
+ sagrada:()=>{const sp=[[112,30],[140,14],[178,14],[206,30]];let s="";
+   sp.forEach(([x,t])=>{s+=`<path d="M${x-12} 100 V${t+34} Q${x} ${t-8} ${x+12} ${t+34} V100Z" fill="${YA}" ${K}/><circle cx="${x}" cy="${t+8}" r="5" fill="${CO}" ${K2}/>`;for(let k=0;k<3;k++)s+=`<line x1="${x}" y1="${t+40+k*14}" x2="${x}" y2="${t+46+k*14}" ${K2}/>`});
+   return `${sun(282,32,12)}${cloud(34,36,.8)}${s}<rect x="88" y="96" width="142" height="28" fill="${YAL}" ${K}/><circle cx="159" cy="110" r="9" fill="${MI}" ${K2}/>
+   <g ${K2} fill="none"><line x1="262" y1="124" x2="262" y2="48"/><line x1="236" y1="52" x2="296" y2="52"/><line x1="288" y1="52" x2="288" y2="66"/></g><rect x="282" y="66" width="12" height="8" fill="${CO}" ${K2}/>${ground(TA,124)}`},
+ gaudi:()=>{const rows=[74,92,108];
+   return `${sun(42,30,11)}<path d="M-4 100 Q60 54 140 84 V144 H-4z" fill="${TAL}" ${K}/>${cloud(262,30,.7)}
+   <path d="M86 124 V62 Q110 44 136 58 T190 54 T246 60 V124Z" fill="#fff" ${K}/>
+   ${rows.map(y=>`<path d="M92 ${y} q12 -7 24 0 t24 0 t24 0 t24 0 t24 0 t24 0" fill="none" ${K2}/>`).join("")}
+   ${[112,150,196,228].map((x,i)=>`<g transform="translate(${x} ${i%2?54:52})"><path d="M-7 0 V-12 Q0 -22 7 -12 V0Z" fill="${[CO,MI,TA,YA][i]}" ${K2}/><circle cx="-2.5" cy="-9" r="1.4" fill="${INK}"/><circle cx="2.5" cy="-9" r="1.4" fill="${INK}"/></g>`).join("")}
+   <path d="M156 124 V110 a10 10 0 0 1 20 0 V124" fill="${MI}" ${K2}/>${ground(TA,124)}`},
+ shop:()=>{const b=(x,w,h,c,r=0)=>`<g transform="translate(${x} 124) rotate(${r})"><path d="M${-w/2+8} ${-h} Q0 ${-h-24} ${w/2-8} ${-h}" fill="none" ${K}/><rect x="${-w/2}" y="${-h}" width="${w}" height="${h}" rx="6" fill="${c}" ${K}/><path d="M${-w/2+8} ${-h+12} h${w-16}" stroke="${INK}" stroke-width="2" stroke-dasharray="3 4"/></g>`;
+   return `${cloud(40,30,.7)}${plane(196,34,.7,-12)}${ground(TA,124)}${b(98,54,52,CO,-6)}${b(158,62,64,YA)}${b(218,48,44,MI,7)}`},
+ montjuic:()=>{let w="";[120,136,184,200].forEach(x=>w+=`<path d="M${x} 96 V84 a5 5 0 0 1 10 0 V96" fill="${MI}" ${K2}/>`);
+   let st="";for(let i=0;i<3;i++)st+=`<line x1="${118-i*10}" y1="${102+i*6}" x2="${212+i*10}" y2="${102+i*6}" ${K2}/>`;
+   return `${sun(292,26,11)}${cloud(26,30,.75)}
+   <line x1="236" y1="22" x2="330" y2="64" ${K2}/><g transform="translate(276 40)"><line x1="0" y1="-2" x2="0" y2="6" ${K2}/><rect x="-10" y="6" width="20" height="14" rx="4" fill="${CO}" ${K2}/><rect x="-6" y="9" width="12" height="5" rx="2" fill="#fff" stroke="${INK}" stroke-width="1.6"/></g>
+   <path d="M-4 104 Q70 84 160 92 T324 98 V144 H-4z" fill="${TA}" ${K}/>
+   <rect x="94" y="62" width="132" height="36" fill="${YAL}" ${K}/>
+   <path d="M136 62 Q136 30 160 30 Q184 30 184 62Z" fill="${MI}" ${K}/><rect x="155" y="20" width="10" height="10" fill="${YA}" ${K2}/><line x1="160" y1="20" x2="160" y2="12" ${K2}/>
+   ${[100,206].map(x=>`<rect x="${x}" y="44" width="14" height="54" fill="${YA}" ${K}/><path d="M${x} 44 L${x+7} 30 L${x+14} 44Z" fill="${MI}" ${K2}/>`).join("")}
+   ${w}<path d="M150 98 V86 a10 10 0 0 1 20 0 V98" fill="${INK}" ${K2}/>${st}
+   <ellipse cx="160" cy="130" rx="58" ry="9" fill="${MI}" ${K}/>
+   <g fill="none" ${K2}><path d="M140 128 Q146 108 154 126"/><path d="M180 128 Q174 108 166 126"/><path d="M160 126 V112"/></g>
+   <circle cx="160" cy="110" r="3" fill="${MIL}" ${K2}/>`},
+ home:()=>`${sun(54,34,13)}${cloud(150,30,.8)}${ground(TA,120)}${t101(250,120,1.05)}${plane(60,66,.85,12)}`
+};
+const DAYILL=["taipei","segovia","mancha","avila","madrid","train","sagrada","shop","montjuic","home"];
+const ill=k=>`<svg class="ill" viewBox="0 0 320 140" aria-hidden="true">${ILL[k]()}</svg>`;
+const EMPTY_ILL=`<svg viewBox="0 0 120 80" aria-hidden="true"><path d="M30 24 L70 10 L80 24" fill="none" ${K}/><rect x="22" y="24" width="76" height="48" rx="10" fill="${YA}" ${K}/><rect x="72" y="40" width="28" height="16" rx="6" fill="#fff" ${K2}/><circle cx="82" cy="48" r="2.6" fill="${INK}"/><circle cx="44" cy="46" r="2.4" fill="${INK}"/><circle cx="58" cy="46" r="2.4" fill="${INK}"/><path d="M47 54 q4 4 8 0" fill="none" ${K2}/></svg>`;
+const PLANE_MINI=`<svg viewBox="-6 -24 116 62" aria-hidden="true">${plane(0,0,1,0)}</svg>`;
+const IC={
+  map:'<svg viewBox="0 0 24 24" fill="none" stroke="#3E3A39" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-6.1-7-11.5A7 7 0 0 1 19 9.5C19 14.9 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>',
+  route:'<svg viewBox="0 0 24 24" fill="none" stroke="#3E3A39" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="19" r="2"/><circle cx="18" cy="5" r="2"/><path d="M8 19h7a3.5 3.5 0 0 0 0-7H9a3.5 3.5 0 0 1 0-7h7"/></svg>',
+  check:'<svg viewBox="0 0 24 24" fill="none" stroke="#3E3A39" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7"/></svg>',
+  stamp:'<svg viewBox="0 0 24 24" fill="none" stroke="#3E3A39" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6l-1 7h3a2 2 0 0 1 2 2v3H5v-3a2 2 0 0 1 2-2h3L9 3z"/><path d="M5 19h14"/></svg>',
+  plus:'<svg viewBox="0 0 24 24" fill="none" stroke="#3E3A39" stroke-width="2.8" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>',
+  pin:'<svg viewBox="0 0 24 24" fill="#B9DAA5" stroke="#3E3A39" stroke-width="2.3" stroke-linejoin="round"><path d="M12 21s-7-6.1-7-11.5A7 7 0 0 1 19 9.5C19 14.9 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5" fill="#fff"/></svg>',
+  locate:'<svg viewBox="0 0 24 24" fill="none" stroke="#3E3A39" stroke-width="2.3" stroke-linecap="round"><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2" fill="#3E3A39"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg>',
+  bed:`<svg viewBox="0 0 32 32"><rect x="3" y="14" width="26" height="10" rx="3" fill="${MI}" ${K2}/><rect x="5" y="9" width="9" height="6" rx="3" fill="#fff" ${K2}/><line x1="4" y1="24" x2="4" y2="28" ${K2}/><line x1="28" y1="24" x2="28" y2="28" ${K2}/></svg>`
+};
+
+/* ================= 行程資料（第二梯 12/01–12/10） ================= */
+const TPE="Asia/Taipei",DXB="Asia/Dubai",ESP="Europe/Madrid";
+const OFF={[TPE]:8,[DXB]:4,[ESP]:1},TZN={[TPE]:"台北",[DXB]:"杜拜",[ESP]:"西班牙"};
+const HOTELS={
+ seg:{name:"塞哥維亞之門酒店",en:"Hotel Puerta de Segovia",dates:"12/02、12/03・2 晚",tel:"+34 921 43 71 61",addr:"Carretera de Soria, 12, 40196 La Lastrilla, Segovia, Spain"},
+ mad:{name:"馬德里市中心諾富特酒店",en:"Novotel Madrid Center",dates:"12/04、12/05・2 晚",tel:"+34 912 21 40 60",addr:"Calle de O'Donnell, 53, Salamanca, 28009 Madrid, Spain"},
+ bcn:{name:"巴塞隆納希爾頓酒店",en:"Hilton Barcelona",dates:"12/06、12/07、12/08・3 晚",tel:"+34 934 95 77 77",addr:"Avinguda Diagonal, 589, Les Corts, 08014 Barcelona, Spain"}};
+const TRIP=[
+ {n:1,date:"2026-12-01",city:"台北 → 杜拜",title:"桃園機場集合，夜航飛往歐洲",hotel:"機上過夜",meals:["—","—","—"],
+  flights:[{no:"EK 367",from:"TPE",fromN:"台北桃園",dep:"23:00",to:"DXB",toN:"杜拜",arr:"04:55",plus:1,dur:"9H55M"}],
+  stops:[{id:"d1-tpe",zh:"桃園機場第二航廈",es:"Taoyuan Airport Terminal 2",lat:25.0777,lng:121.2328,r:1200,tz:TPE,desc:"20:30 在 3 樓 23 號櫃檯前集合，找「華友小旗幟」。"}]},
+ {n:2,date:"2026-12-02",city:"杜拜 → 馬德里 → 塞哥維亞",title:"抵達馬德里，塞哥維亞城市觀光",hotel:"seg",meals:["機上套餐","機上套餐","塞哥維亞風味料理"],
+  flights:[{no:"EK 141",from:"DXB",fromN:"杜拜",dep:"07:25",to:"MAD",toN:"馬德里",arr:"12:40",plus:0,dur:"8H15M"}],
+  stops:[
+   {id:"d2-dxb",zh:"杜拜國際機場（轉機）",es:"Dubai International Airport",lat:25.2532,lng:55.3657,r:1800,tz:DXB,desc:"轉機約 2.5 小時，順便逛逛免稅店。"},
+   {id:"d2-mad",zh:"馬德里巴拉哈斯機場",es:"Aeropuerto Madrid-Barajas",lat:40.4983,lng:-3.5676,r:1800,desc:"踏上西班牙第一步，入境後搭車北上。"},
+   {id:"d2-aq",zh:"塞哥維亞羅馬水道橋",es:"Acueducto de Segovia",lat:40.9479,lng:-4.1181,r:250,desc:"不用一滴砂漿砌成的古羅馬水道橋，整座老城區都是世界遺產。"},
+   {id:"d2-cat",zh:"塞哥維亞主教座堂",es:"Catedral de Segovia",lat:40.9503,lng:-4.1245,r:200,desc:"被譽為「大教堂中的貴婦」。"},
+   {id:"d2-alc",zh:"塞哥維亞城堡",es:"Alcázar de Segovia",lat:40.9526,lng:-4.1324,r:250,desc:"啟發迪士尼《白雪公主》設計靈感的城堡。"},
+   {id:"d2-hotel",zh:"塞哥維亞之門酒店",es:"Hotel Puerta de Segovia",lat:40.9585,lng:-4.0975,r:450,desc:"今晚入住，晚餐吃塞哥維亞烤乳豬。",hotel:true}]},
+ {n:3,date:"2026-12-03",city:"拉曼查 · 托雷多",title:"白色風車村、唐吉軻德客棧、托雷多觀景台",hotel:"seg",meals:["飯店享用","唐吉軻德傳統料理","塞哥維亞風味料理"],
+  stops:[
+   {id:"d3-mills",zh:"白色風車村",es:"Molinos de Consuegra",lat:39.4497,lng:-3.6066,r:550,desc:"曼恰高原山脊上的十二座白色風車和中世紀古堡，《唐吉軻德》大戰巨人的場景原型。"},
+   {id:"d3-venta",zh:"唐吉軻德客棧",es:"Venta del Quijote, Puerto Lápice",lat:39.3243,lng:-3.4835,r:250,desc:"17 世紀的傳統驛站，小說裡唐吉軻德受封為騎士的地方。午餐在這裡吃。"},
+   {id:"d3-mirador",zh:"托雷多觀景台",es:"Mirador del Valle, Toledo",lat:39.8507,lng:-4.0186,r:250,desc:"塔霍河三面環抱古城，阿爾卡薩城堡和主教堂高塔一次收進鏡頭。"},
+   {id:"d3-hotel",zh:"塞哥維亞之門酒店",es:"Hotel Puerta de Segovia",lat:40.9585,lng:-4.0975,r:450,desc:"連住第二晚。",hotel:true}]},
+ {n:4,date:"2026-12-04",city:"阿維拉 → 馬德里",title:"阿維拉城市觀光、登古城牆，前往馬德里",hotel:"mad",meals:["飯店享用","中式料理","瓦倫西亞經典風味餐"],
+  stops:[
+   {id:"d4-walls",zh:"阿維拉古城牆（自費登牆）",es:"Murallas de Ávila",lat:40.6560,lng:-4.6966,r:350,desc:"保存完整的中世紀城牆，可沿城牆漫步、登高看古城全景。"},
+   {id:"d4-avila",zh:"阿維拉城市觀光",es:"Plaza del Mercado Chico, Ávila",lat:40.6563,lng:-4.7001,r:250,desc:"大德蘭教堂、貝爾杜戈宮、小市場廣場都在附近，聖徒之城慢慢走。"},
+   {id:"d4-hotel",zh:"馬德里諾富特酒店",es:"Novotel Madrid Center",lat:40.4228,lng:-3.6723,r:250,desc:"今晚入住馬德里。",hotel:true}]},
+ {n:5,date:"2026-12-05",city:"馬德里",title:"馬德里皇宮入內參觀，半日自由行",hotel:"mad",meals:["飯店享用","逛街自理","中式料理"],
+  stops:[
+   {id:"d5-palacio",zh:"馬德里皇宮（入內＋導覽）",es:"Palacio Real de Madrid",lat:40.4179,lng:-3.7143,r:250,desc:"西班牙國王的官方住所，超過三千個房間，收藏哥雅、委拉斯開茲的畫和史特拉迪瓦里弦樂四重奏樂器。"},
+   {id:"d5-sol",zh:"太陽門廣場",es:"Puerta del Sol",lat:40.4169,lng:-3.7035,r:140,desc:"自由行的起點，周邊是最熱鬧的商圈。"},
+   {id:"d5-oso",zh:"小熊雕像",es:"El Oso y el Madroño",lat:40.41700,lng:-3.70418,r:70,desc:"馬德里的城市象徵，熊與莓樹，必拍。"},
+   {id:"d5-hotel",zh:"馬德里諾富特酒店",es:"Novotel Madrid Center",lat:40.4228,lng:-3.6723,r:250,desc:"連住第二晚。",hotel:true}]},
+ {n:6,date:"2026-12-06",city:"馬德里 → 巴塞隆納",title:"搭 AVE 高鐵到巴塞隆納，逛奎爾公園",hotel:"bcn",meals:["飯店享用","中式料理","地中海自助餐"],
+  stops:[
+   {id:"d6-atocha",zh:"馬德里 AVE 高速鐵路",es:"Madrid Puerta de Atocha",lat:40.4066,lng:-3.6892,r:350,desc:"時速超過 300 公里，窗外從麥田、橄欖園一路換成地中海（出發車站以實際車票為準）。"},
+   {id:"d6-sants",zh:"巴塞隆納聖徒車站",es:"Barcelona Sants",lat:41.3792,lng:2.1402,r:300,desc:"抵達加泰隆尼亞首府。"},
+   {id:"d6-guell",zh:"奎爾公園",es:"Park Güell",lat:41.4145,lng:2.1527,r:320,desc:"高第設計的童話園林，馬賽克蜥蜴、波浪長椅和糖果屋。"},
+   {id:"d6-hotel",zh:"巴塞隆納希爾頓酒店",es:"Hilton Barcelona",lat:41.3877,lng:2.1268,r:220,desc:"今晚入住巴塞隆納，連住三晚。",hotel:true}]},
+ {n:7,date:"2026-12-07",city:"巴塞隆納",title:"聖家堂、米拉之家，晚上信安晚宴",hotel:"bcn",meals:["飯店享用","中式料理","信安晚宴"],
+  stops:[
+   {id:"d7-sagrada",zh:"聖家堂（入內＋導覽）",es:"Basílica de la Sagrada Família",lat:41.4036,lng:2.1744,r:200,desc:"1882 年動工至今，森林般的樹狀石柱和彩繪玻璃光影。"},
+   {id:"d7-mila",zh:"米拉之家（入內＋導覽）",es:"Casa Milà · La Pedrera",lat:41.3953,lng:2.1619,r:130,desc:"波浪石牆配鍛鐵陽台，屋頂煙囪像一群外星戰士。"},
+   {id:"d7-gala",zh:"信安晚宴",es:"Cena de gala",lat:null,lng:null,r:0,desc:"晚宴地點依現場通知，到場後手動打卡。"},
+   {id:"d7-hotel",zh:"巴塞隆納希爾頓酒店",es:"Hilton Barcelona",lat:41.3877,lng:2.1268,r:220,desc:"連住第二晚。",hotel:true}]},
+ {n:8,date:"2026-12-08",city:"巴塞隆納 · 羅卡",title:"感恩大道自由行，羅卡 Outlet 購物",hotel:"bcn",meals:["飯店享用","逛街自理","逛街自理"],
+  stops:[
+   {id:"d8-gracia",zh:"感恩大道",es:"Passeig de Gràcia",lat:41.3925,lng:2.1650,r:420,desc:"精品大道兼現代主義建築博物館，巴特由之家也在這條街。"},
+   {id:"d8-laroca",zh:"羅卡 Outlet",es:"La Roca Village",lat:41.6113,lng:2.3434,r:450,desc:"超過 140 個品牌，全年低至四折，記得辦退稅。"},
+   {id:"d8-hotel",zh:"巴塞隆納希爾頓酒店",es:"Hilton Barcelona",lat:41.3877,lng:2.1268,r:220,desc:"西班牙最後一晚。",hotel:true}]},
+ {n:9,date:"2026-12-09",city:"蒙特惠克 → 巴塞隆納機場",title:"蒙特惠克山丘，告別巴塞隆納",hotel:"機上過夜",meals:["飯店享用","機上套餐","機上套餐"],
+  flights:[{no:"EK 186",from:"BCN",fromN:"巴塞隆納",dep:"15:30",to:"DXB",toN:"杜拜",arr:"01:00",plus:1,dur:"6H30M"}],
+  stops:[
+   {id:"d9-montjuic",zh:"蒙特惠克山丘",es:"Montjuïc",lat:41.3685,lng:2.1530,r:650,desc:"俯瞰地中海港口的制高點，有奧運主場館、加泰隆尼亞國家藝術博物館和蒙特惠克城堡。"},
+   {id:"d9-bcn",zh:"巴塞隆納機場",es:"Aeropuerto Josep Tarradellas Barcelona-El Prat",lat:41.2889,lng:2.0726,r:1500,desc:"退稅、報到，跟西班牙說再見。"}]},
+ {n:10,date:"2026-12-10",city:"杜拜 → 台北",title:"杜拜轉機，平安回到台灣",hotel:"回到溫暖的家",meals:["機上套餐","—","—"],
+  flights:[{no:"EK 366",from:"DXB",fromN:"杜拜",dep:"03:40",to:"TPE",toN:"台北桃園",arr:"15:35",plus:0,dur:"7H55M"}],
+  stops:[
+   {id:"d10-dxb",zh:"杜拜國際機場（回程轉機）",es:"Dubai International Airport",lat:25.2532,lng:55.3657,r:1800,tz:DXB,desc:"凌晨轉機，最後一次逛免稅店。"},
+   {id:"d10-tpe",zh:"桃園國際機場",es:"Taoyuan International Airport",lat:25.0777,lng:121.2328,r:1200,tz:TPE,desc:"歡迎回家！"}]}
+];
+const PACK=["護照及機票","2 吋照片 1 張","護照影本","信用卡","歐元現金","行程手冊","3C 娛樂設備","盥洗用具、拖鞋","充電器、萬國插頭","護膚、保養品","太陽眼鏡、防曬","折疊傘、雨具","文具、筆記本","領隊及旅行社電話","換洗衣物（洋蔥式）","私人常備藥品","生理用品","保溫瓶、水壺","相機記憶卡、電池","行動電源（1 個）"];
+const DEPART=Date.parse("2026-12-01T23:00:00+08:00"),HOME=Date.parse("2026-12-10T15:35:00+08:00");
+const DWELL_MS=10*60*1000;
+const CATS=[{k:"food",n:"餐飲",c:CO},{k:"traffic",n:"交通",c:MI},{k:"shop",n:"購物",c:YA},{k:"ticket",n:"門票",c:TA},{k:"gift",n:"伴手禮",c:COL},{k:"tax",n:"小費雜支",c:MIL},{k:"other",n:"其他",c:"#EDE6DF"}];
+const CAT=Object.fromEntries(CATS.map(c=>[c.k,c]));
+const CUR={TWD:{sym:"NT$",dp:0},USD:{sym:"US$",dp:2},EUR:{sym:"€",dp:2}};
+
+/* ================= 狀態 ================= */
+const KEY="spain-trip-2026-v1";
+const DEF={checkins:{},dwell:{},expenses:[],custom:[],rates:{USD:32.0,EUR:35.75},display:"TWD",inputCur:"EUR",gps:false,wake:false,introAt:0,outroShown:false,ui:{tab:"plan",day:null}};
+let S;
+function load(){try{const raw=localStorage.getItem(KEY);S=raw?Object.assign({},DEF,JSON.parse(raw)):JSON.parse(JSON.stringify(DEF))}catch(e){S=JSON.parse(JSON.stringify(DEF))}
+  S.ui=Object.assign({tab:"plan",day:null},S.ui||{});S.rates=Object.assign({},DEF.rates,S.rates||{});if(!Array.isArray(S.custom))S.custom=[];if(!S.dwell)S.dwell={};}
+function save(){try{const o=Object.assign({},S);delete o.lastPos;delete o.near;delete o.gpsErr;delete o._fresh;localStorage.setItem(KEY,JSON.stringify(o))}catch(e){}}
+load();
+
+/* ================= 工具 ================= */
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const fmtT=(ms,tz)=>new Intl.DateTimeFormat("zh-TW",{timeZone:tz,hour:"2-digit",minute:"2-digit",hourCycle:"h23"}).format(ms);
+const ymd=(ms,tz)=>new Intl.DateTimeFormat("en-CA",{timeZone:tz,year:"numeric",month:"2-digit",day:"2-digit"}).format(ms);
+const WK="日一二三四五六",wk=d=>WK[new Date(d+"T12:00:00Z").getUTCDay()],md=d=>d.slice(5).replace("-","/");
+const toInput=(ms,tz)=>new Date(ms+OFF[tz]*3600e3).toISOString().slice(0,16);
+const fromInput=(v,tz)=>Date.parse(v+":00Z")-OFF[tz]*3600e3;
+const toTWD=(a,c)=>c==="TWD"?a:a*(S.rates[c]||1);
+const fromTWD=(v,c)=>c==="TWD"?v:v/(S.rates[c]||1);
+function money(v,c){const k=CUR[c];return k.sym+Number(v).toLocaleString("en-US",{minimumFractionDigits:k.dp,maximumFractionDigits:k.dp})}
+function dist(a,b,c,d){const R=6371000,t=Math.PI/180,x=(c-a)*t,y=(d-b)*t,h=Math.sin(x/2)**2+Math.cos(a*t)*Math.cos(c*t)*Math.sin(y/2)**2;return 2*R*Math.asin(Math.sqrt(h))}
+const fmtDist=m=>m<1000?Math.round(m)+" m":(m/1000).toFixed(m<10000?1:0)+" km";
+const dayTZ=n=>n===1||n===10?TPE:ESP;
+function dayStops(n){const d=TRIP[n-1];const base=d.stops.map(s=>Object.assign({day:n,date:d.date,tz:s.tz||ESP},s));
+  const cs=S.custom.filter(c=>c.day===n).sort((a,b)=>a.created-b.created).map(c=>Object.assign({date:d.date},c));
+  const hi=base.length&&base[base.length-1].hotel?base.length-1:base.length;return [...base.slice(0,hi),...cs,...base.slice(hi)]}
+const allStops=()=>TRIP.flatMap(d=>dayStops(d.n));
+const getStop=id=>allStops().find(s=>s.id===id);
+const ckTime=(c,s)=>`${md(ymd(c.t,s.tz))} ${fmtT(c.t,s.tz)}`;
+function tripDayNow(){const d=ymd(Date.now(),ESP);const t=TRIP.find(x=>x.date===d);return t?t.n:null}
+const curDay=()=>S.ui.day||tripDayNow()||1;
+function toast(msg){const t=$("#toast");t.textContent=msg;t.classList.add("show");clearTimeout(toast._t);toast._t=setTimeout(()=>t.classList.remove("show"),2400)}
+function gmPlace(s){if(s.link)return s.link;if(s.custom){if(s.addr)return "https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(s.addr);if(s.lat!=null)return "https://www.google.com/maps/search/?api=1&query="+s.lat+","+s.lng;return "https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(s.zh)}
+  return "https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(s.es)}
+function gmRoute(n){const p=[];dayStops(n).forEach(s=>{if(s.lat==null)return;const k=s.lat+","+s.lng;if(p[p.length-1]!==k)p.push(k)});
+  if(p.length<2)return null;let u="https://www.google.com/maps/dir/?api=1&travelmode=driving&origin="+p[0]+"&destination="+p[p.length-1];
+  if(p.length>2)u+="&waypoints="+encodeURIComponent(p.slice(1,-1).join("|"));return u}
+function parseLL(str){if(!str)return null;const m=str.match(/!3d(-?\d+\.\d+)!4d(-?\d+\.\d+)/)||str.match(/@(-?\d+\.\d+),(-?\d+\.\d+)/)||str.match(/[?&](?:q|query|ll|destination|center)=(-?\d+\.\d+)(?:,|%2C)\s*(-?\d+\.\d+)/i)||str.match(/^\s*(-?\d{1,2}\.\d{3,})\s*,\s*(-?\d{1,3}\.\d{3,})\s*$/);
+  if(!m)return null;const lat=+m[1],lng=+m[2];return Math.abs(lat)<=90&&Math.abs(lng)<=180?{lat,lng}:null}
+
+/* ================= 頂部 ================= */
+function renderClock(){$("#clocks").innerHTML=`台北 <b>${fmtT(Date.now(),TPE)}</b> · 西班牙 <b>${fmtT(Date.now(),ESP)}</b>`}
+function renderChips(){const now=tripDayNow(),sel=curDay(),C=$("#chips");
+  C.innerHTML=TRIP.map(d=>`<button class="chip${now===d.n?" today":""}" data-day="${d.n}" aria-pressed="${sel===d.n}"><span class="d">${md(d.date)}</span><span class="w">D${d.n}・${wk(d.date)}</span></button>`).join("");
+  C.hidden=!(S.ui.tab==="plan"||S.ui.tab==="wallet");const b=C.querySelector('[aria-pressed="true"]');if(b)C.scrollLeft=b.offsetLeft-C.clientWidth/2+b.offsetWidth/2}
+
+/* ================= 行程地圖 ================= */
+function passHTML(f){return `<div class="pass"><div class="pass-main"><div class="label">阿聯酋航空 Emirates</div>
+  <div class="legs"><div><div class="iata">${f.from}</div><div class="iata-sub">${f.fromN}</div></div><div class="tline">${PLANE_MINI}</div><div class="r"><div class="iata">${f.to}</div><div class="iata-sub">${f.toN}</div></div></div>
+  <div class="legs"><div class="tt num">${f.dep}</div><div></div><div class="tt r num">${f.arr}${f.plus?'<span class="plus1">+1</span>':""}</div></div></div>
+  <div class="pass-stub"><span class="label">班機</span><span class="fl">${f.no}</span><span class="small muted">${f.dur}</span></div></div>`}
+function mapSVG(n){
+  const pts=[];dayStops(n).forEach((s,i)=>{if(s.lat==null)return;const last=pts[pts.length-1];if(last&&last.lat===s.lat&&last.lng===s.lng){last.idx.push(i+1);last.ids.push(s.id);return}pts.push({lat:s.lat,lng:s.lng,idx:[i+1],ids:[s.id],custom:!!s.custom,name:s.zh.replace(/（.*）/,"")})});
+  if(pts.length<2)return "";
+  const W=360,H=230,P=40;const mlat=pts.reduce((a,p)=>a+p.lat,0)/pts.length,k=Math.cos(mlat*Math.PI/180);
+  const xs=pts.map(p=>p.lng*k),ys=pts.map(p=>-p.lat);const x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);
+  const sc=Math.min((W-2*P)/Math.max(x1-x0,.004),(H-2*P)/Math.max(y1-y0,.004));const ox=(W-sc*(x1-x0))/2,oy=(H-sc*(y1-y0))/2;
+  const X=v=>ox+(v-x0)*sc,Y=v=>oy+(v-y0)*sc;
+  pts.forEach(p=>{p.x=X(p.lng*k);p.y=Y(-p.lat);p.left=p.x>W*.62;p.ly=p.y+5});
+  [true,false].forEach(side=>{const g=pts.filter(p=>p.left===side).sort((a,b)=>a.ly-b.ly);for(let i=1;i<g.length;i++)if(g[i].ly-g[i-1].ly<16)g[i].ly=g[i-1].ly+16});
+  const path=pts.map((p,i)=>(i?"L":"M")+p.x.toFixed(1)+" "+p.y.toFixed(1)).join(" ");
+  const deco=`<circle cx="22" cy="212" r="16" fill="${TA}" ${K2}/><circle cx="42" cy="220" r="11" fill="${TA}" ${K2}/><circle cx="340" cy="20" r="13" fill="${MIL}" ${K2}/><circle cx="322" cy="14" r="8" fill="${MIL}" ${K2}/>`;
+  const pins=pts.map(p=>{const done=p.ids.every(id=>S.checkins[id]);const fill=done?(p.custom?TA:CO):"#fff";
+    return `<g><circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="13" fill="${fill}" ${K}/><text x="${p.x.toFixed(1)}" y="${(p.y+5).toFixed(1)}" text-anchor="middle" font-family="Huninn,sans-serif" font-size="${p.idx.length>1?10:13}" fill="${INK}">${p.idx.join(",")}</text>
+    <text x="${(p.left?p.x-18:p.x+18).toFixed(1)}" y="${p.ly.toFixed(1)}" text-anchor="${p.left?"end":"start"}" font-size="12" fill="${INK}" stroke="${TAL}" stroke-width="5" paint-order="stroke" font-family="Huninn,sans-serif">${esc(p.name.length>9?p.name.slice(0,9)+"…":p.name)}</text></g>`}).join("");
+  let me="";const L=S.lastPos;if(L){const mx=X(L.lng*k),my=Y(-L.lat);if(mx>-10&&mx<W+10&&my>-10&&my<H+10)me=`<circle cx="${mx}" cy="${my}" r="9" fill="${MI}" ${K}/><circle cx="${mx}" cy="${my}" r="3" fill="${INK}"/>`}
+  const km=pts.slice(1).reduce((a,p,i)=>a+dist(pts[i].lat,pts[i].lng,p.lat,p.lng),0);
+  return `<svg class="mapsvg" viewBox="0 0 ${W} ${H}" role="img" aria-label="Day ${n} 路線示意圖">${deco}
+   <path d="${path}" fill="none" stroke="${INK}" stroke-width="3" stroke-dasharray="2 9" stroke-linecap="round" stroke-linejoin="round"/>${pins}${me}
+   <text x="${W-12}" y="${H-12}" text-anchor="end" font-family="Huninn,sans-serif" font-size="11" fill="${INK}" opacity=".6">直線距離約 ${fmtDist(km)}</text></svg>`}
+function stopHTML(s,i){const c=S.checkins[s.id];let d="";
+  if(S.lastPos&&s.lat!=null)d=`<span class="dist">${fmtDist(dist(S.lastPos.lat,S.lastPos.lng,s.lat,s.lng))}</span>`;
+  const btn=c?`<button class="pill on ${c.mode}" data-act="stampinfo" data-id="${s.id}">${IC.check}${ckTime(c,s)}・${c.mode==="auto"?"自動":"手動"}打卡</button>`
+    :`<button class="pill" data-act="checkin" data-id="${s.id}">${IC.stamp}手動打卡</button>`;
+  return `<div class="stop${c?" done":""}${s.custom?" custom":""}"><div class="pin">${c?IC.check:i+1}</div>
+   <div class="stop-body"><div class="stop-name">${esc(s.zh)}${s.custom?'<span class="tag">額外</span>':""}${d}</div>
+   ${s.custom?(s.addr?`<div class="stop-es">${esc(s.addr)}</div>`:""):`<div class="stop-es">${esc(s.es)}</div>`}
+   ${s.desc?`<div class="stop-desc">${esc(s.desc)}</div>`:""}
+   <div class="stop-acts">${btn}${s.lat!=null||s.custom?`<a class="pill" href="${esc(gmPlace(s))}" target="_blank" rel="noopener">${IC.map}Google 地圖</a>`:""}${s.custom?`<button class="pill" data-act="editplace" data-id="${s.id}">編輯</button>`:""}</div></div></div>`}
+function hotelHTML(k){const H=HOTELS[k];if(!H)return `<div class="hotel">${IC.bed}<span>${esc(k)}</span></div>`;const room=(S.rooms||{})[k];
+  return `<div class="hotel">${IC.bed}<div style="min-width:0;flex:1"><div>${esc(H.name)}${room?`<span class="tag" style="background:var(--yama)">房號 ${esc(room)}</span>`:""}</div><div class="small muted" style="overflow-wrap:anywhere">${esc(H.en)}・${esc(H.addr)}</div>
+   <div class="stop-acts"><a class="pill" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(H.en+", "+H.addr)}" target="_blank" rel="noopener">${IC.map}導航回飯店</a><button class="pill" data-act="copy" data-v="${esc(H.addr)}">複製地址</button><button class="pill" data-act="info">${room?"改房號":"填房號"}</button></div></div></div>`}
+function meetHTML(){return `<div class="card" style="background:var(--coral-l)"><div class="label">集合資訊・E 車</div>
+  <div style="font-size:20px;line-height:1.35;margin-top:4px">12/01（二）20:30</div><div>桃園機場第二航廈 3 樓・23 號櫃檯前</div>
+  <div class="small muted" style="margin-top:4px">找「華友小旗幟」，或打給 E 車領隊王若嵐 0926-283-983</div>
+  <div class="stop-acts"><button class="pill" data-act="copy" data-v="0926283983">複製領隊電話</button><button class="pill" data-act="info">出團資訊</button></div></div>`}
+function renderPlan(){const n=curDay(),day=TRIP[n-1],stops=dayStops(n),now=Date.now();let html="";
+  if(now<DEPART){const ms=DEPART-now,dd=Math.floor(ms/864e5),hh=Math.floor(ms%864e5/36e5);
+    html+=`<div class="countdown">${PLANE_MINI}<div>距離起飛還有 <b class="num">${dd}</b> 天 <b class="num">${hh}</b> 小時</div></div>`}
+  html+=`<section class="hero">${ill(DAYILL[n-1])}<div class="hero-body"><div class="daybadge"><small>DAY</small><b>${n}</b></div>
+   <div style="min-width:0"><div class="meta">${md(day.date)}（${wk(day.date)}）・${esc(day.city)}</div><h2>${esc(day.title)}</h2></div></div></section>`;
+  if(n===1)html+=meetHTML();
+  (day.flights||[]).forEach(f=>html+=passHTML(f));
+  const map=mapSVG(n),rt=gmRoute(n);
+  if(map)html+=`<div class="card mapcard">${map}<div class="map-foot"><a class="btn b-mizu" href="${rt}" target="_blank" rel="noopener">${IC.route}今日路線導航</a><button class="btn" data-act="exportmap">匯出到我的地圖</button></div></div>`;
+  html+=`<h2 class="sec">今日踩點</h2><div class="card"><div class="stops">${stops.map(stopHTML).join("")}</div>
+   <button class="addplace" data-act="addplace">${IC.pin}新增額外地點，當場打卡</button></div>`;
+  html+=`<div class="card"><div class="label" style="margin-bottom:8px">餐食・住宿</div><div class="meals">
+   <div class="meal"><div class="k">早餐</div><div class="v">${esc(day.meals[0])}</div></div><div class="meal"><div class="k">午餐</div><div class="v">${esc(day.meals[1])}</div></div><div class="meal"><div class="k">晚餐</div><div class="v">${esc(day.meals[2])}</div></div></div>
+   ${hotelHTML(day.hotel)}</div>`;
+  html+=`<button class="spend-strip" data-act="gowallet"><span><span class="label" style="color:var(--ink)">Day ${n} 花費</span><br><span class="amt num">${money(fromTWD(dayTotal(n),S.display),S.display)}</span></span><span class="btn b-coral" style="pointer-events:none">${IC.plus}記一筆</span></button>`;
+  $("#main").innerHTML=`<div class="view">${html}</div>`}
+
+/* ================= 新增／編輯額外地點 ================= */
+function placeSheet(p){const isNew=!p;p=p||{zh:"",addr:"",link:"",desc:"",day:curDay(),lat:null,lng:null};
+  const tz=dayTZ(p.day);
+  openSheet(`<h3>${isNew?"新增額外地點":"編輯額外地點"}</h3>
+   <div class="field"><label for="p-name">地點名稱</label><input id="p-name" class="input" placeholder="例：巷口的 Churros 店" value="${esc(p.zh)}" maxlength="40"></div>
+   <div class="field"><label for="p-addr">Google 地圖地址或分享連結（選填）</label><textarea id="p-addr" class="input" rows="2" placeholder="貼上地址，或在 Google 地圖按「分享」複製連結">${esc(p.link||p.addr)}</textarea></div>
+   <button class="btn b-mizu" data-act="useloc" type="button">${IC.locate}用我現在的位置</button>
+   <div id="p-ll"></div>
+   <div class="two"><div class="field"><label for="p-day">日期</label><select id="p-day" class="input">${TRIP.map(d=>`<option value="${d.n}"${d.n===p.day?" selected":""}>D${d.n}・${md(d.date)}</option>`).join("")}</select></div>
+   <div class="field"><label for="p-note">備註（選填）</label><input id="p-note" class="input" placeholder="吃了什麼、買了什麼" value="${esc(p.desc)}" maxlength="60"></div></div>
+   ${isNew?`<label class="check"><input type="checkbox" id="p-now" checked>新增後立即打卡</label>
+   <div class="field" id="p-tbox"><label for="p-time">打卡時間（<span id="p-tzn">${TZN[tz]}</span>時間）</label><input id="p-time" type="datetime-local" class="input" value="${toInput(Date.now(),tz)}"></div>`:""}
+   <div class="small muted">有座標的地點會畫在當天地圖上，之後經過也能自動打卡。maps.app.goo.gl 短網址讀不到座標，會存成連結；要放上地圖可以按「用我現在的位置」。</div>
+   <button class="btn b-coral btn-block" data-act="saveplace">${isNew?"新增地點":"儲存修改"}</button>
+   ${isNew?"":`<button class="btn btn-block" data-act="delplace" data-id="${p.id}">刪除這個地點</button>`}`,
+  root=>{root._place={id:p.id,lat:p.lat,lng:p.lng,src:p.lat!=null?"saved":null};
+    const showLL=()=>{const P=root._place;root.querySelector("#p-ll").innerHTML=P.lat!=null?`<div class="got-ll">已有座標 ${P.lat.toFixed(5)}, ${P.lng.toFixed(5)}${P.src==="gps"?"（目前位置）":P.src==="link"?"（從連結讀取）":""}</div>`:""};
+    root._showLL=showLL;showLL();
+    root.querySelector("#p-addr").addEventListener("input",e=>{const ll=parseLL(e.target.value);if(ll){Object.assign(root._place,ll,{src:"link"});showLL()}});
+    const dsel=root.querySelector("#p-day");dsel.addEventListener("change",()=>{const tzn=root.querySelector("#p-tzn");if(tzn){const z=dayTZ(+dsel.value);tzn.textContent=TZN[z];root.querySelector("#p-time").value=toInput(Date.now(),z)}});
+    const cb=root.querySelector("#p-now");if(cb)cb.addEventListener("change",()=>{root.querySelector("#p-tbox").hidden=!cb.checked});
+    if(isNew)setTimeout(()=>{const f=root.querySelector("#p-name");f&&f.focus()},300)})}
+function useLoc(btn){const r=sheetRoot;if(S.lastPos&&Date.now()-S.lastPos.t<2*60e3){Object.assign(r._place,{lat:S.lastPos.lat,lng:S.lastPos.lng,src:"gps"});r._showLL();return}
+  if(!("geolocation" in navigator)){toast("這台裝置不支援定位");return}
+  btn.textContent="定位中⋯⋯";const reset=()=>{btn.innerHTML=IC.locate+"用我現在的位置"};
+  navigator.geolocation.getCurrentPosition(p=>{reset();if(sheetRoot!==r)return;Object.assign(r._place,{lat:p.coords.latitude,lng:p.coords.longitude,src:"gps"});r._showLL()},
+   ()=>{reset();toast("取得不到定位，請用 Safari 開正式網址並允許定位")},{enableHighAccuracy:true,timeout:15000,maximumAge:30000})}
+function savePlace(){const r=sheetRoot,name=r.querySelector("#p-name").value.trim();if(!name){toast("請輸入地點名稱");r.querySelector("#p-name").focus();return}
+  const raw=r.querySelector("#p-addr").value.trim(),isLink=/^https?:\/\//i.test(raw);const day=+r.querySelector("#p-day").value;
+  const rec={zh:name,addr:isLink?"":raw,link:isLink?raw:"",desc:r.querySelector("#p-note").value.trim(),day,lat:r._place.lat,lng:r._place.lng,r:150,tz:dayTZ(day),custom:true,es:"額外地點"};
+  if(r._place.id){Object.assign(S.custom.find(c=>c.id===r._place.id),rec);save();closeSheet();render();toast("已更新："+name);return}
+  const id="c-"+Date.now().toString(36)+Math.random().toString(36).slice(2,5);S.custom.push(Object.assign({id,created:Date.now()},rec));
+  const now=r.querySelector("#p-now");let msg="已新增："+name;
+  if(now&&now.checked){const v=r.querySelector("#p-time").value;let t=v?fromInput(v,rec.tz):Date.now();if(isNaN(t))t=Date.now();
+    S.checkins[id]={t,mode:"manual",lat:S.lastPos?S.lastPos.lat:null,lng:S.lastPos?S.lastPos.lng:null};S._fresh=id;msg="已打卡："+name+" "+fmtT(t,rec.tz)}
+  S.ui.day=day;save();closeSheet();render();toast(msg)}
+
+/* ================= 自動踩點 ================= */
+let watchId=null,wakeLock=null;
+function activeStops(){const n=tripDayNow();return allStops().filter(s=>s.lat!=null&&!S.checkins[s.id]&&(!n||s.day===n))}
+function startGPS(){if(!("geolocation" in navigator)){S.gpsErr="這台裝置不支援定位";renderIfStamps();return}
+  if(watchId!==null)return;S.gpsErr="";
+  try{watchId=navigator.geolocation.watchPosition(onPos,onErr,{enableHighAccuracy:true,maximumAge:15000,timeout:30000})}catch(e){onErr({code:0})}}
+function stopGPS(){if(watchId!==null){try{navigator.geolocation.clearWatch(watchId)}catch(e){}}watchId=null;releaseWake()}
+function onErr(e){S.gpsErr=e&&e.code===1?"定位權限被拒絕：到 iPhone 設定 › 隱私權與安全性 › 定位服務 › Safari 網站，改成「使用 App 期間」。":"目前取得不到定位。請用 Safari 開你架好的 https 網址，並讓這頁保持開著。";renderIfStamps()}
+function onPos(p){const now=Date.now(),lat=p.coords.latitude,lng=p.coords.longitude,acc=p.coords.accuracy||50;S.lastPos={lat,lng,acc,t:now};S.gpsErr="";let near=null;
+  activeStops().forEach(s=>{const d=dist(lat,lng,s.lat,s.lng);const inside=d<=s.r+Math.min(acc,120);if(!near||d<near.d)near={id:s.id,d};
+    let w=S.dwell[s.id];
+    if(inside){if(!w||now-w.last>30*60e3)w={first:now,last:now};else w.last=now;S.dwell[s.id]=w;
+      if(w.last-w.first>=DWELL_MS){checkIn(s.id,"auto",{lat,lng},w.first);delete S.dwell[s.id]}}
+    else if(w&&(now-w.last>30*60e3||(acc<100&&d>s.r+200)))delete S.dwell[s.id]});
+  S.near=near;save();if(sheetRoot)return;if(S.ui.tab==="stamps")renderStamps();else if(S.ui.tab==="plan")renderPlan()}
+async function holdWake(){try{if("wakeLock" in navigator)wakeLock=await navigator.wakeLock.request("screen")}catch(e){wakeLock=null;toast("這個瀏覽環境不允許保持螢幕常亮")}}
+function releaseWake(){try{wakeLock&&wakeLock.release()}catch(e){}wakeLock=null}
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"){if(S.gps&&S.wake)holdWake();renderClock();if(!sheetRoot)render()}});
+/* 自動打卡記的是「抵達時間」（開始停留的那一刻） */
+function checkIn(id,mode,pos,at){if(S.checkins[id])return;const s=getStop(id);S.checkins[id]={t:at||Date.now(),mode,lat:pos?pos.lat:null,lng:pos?pos.lng:null};S._fresh=id;save();
+  toast((mode==="auto"?"自動踩點：":"已打卡：")+s.zh.replace(/（.*）/,"")+" "+fmtT(S.checkins[id].t,s.tz))}
+
+/* ================= 護照 ================= */
+function renderIfStamps(){if(S.ui.tab==="stamps"&&!sheetRoot)renderStamps()}
+function renderStamps(){const all=allStops(),total=all.length,got=all.filter(s=>S.checkins[s.id]).length;let status="";
+  if(S.gps){if(S.gpsErr)status=`<div class="note">${esc(S.gpsErr)}</div>`;
+    else if(!S.lastPos)status=`<div class="note">正在取得定位⋯⋯第一次會跳出權限詢問，請選「允許」。</div>`;
+    else{const s=S.near&&getStop(S.near.id),w=s&&S.dwell[s.id];
+      status=`<div class="small muted" style="margin-top:8px">定位精度 ±${Math.round(S.lastPos.acc)} m・更新於 ${fmtT(S.lastPos.t,ESP)}（西班牙時間）</div>`;
+      if(s){const el=w?Math.min(DWELL_MS,w.last-w.first):0,mm=Math.floor(el/60000),ss=Math.floor(el%60000/1000);
+        status+=`<div class="dwell"><div class="row between"><span>${esc(s.zh)}</span><span class="small">${fmtDist(S.near.d)}</span></div>
+        <div class="small muted">${w?`${fmtT(w.first,s.tz)} 抵達，已停留 <span class="num">${mm}:${String(ss).padStart(2,"0")}</span> / 10:00`:"走進範圍內就開始計時"}</div><div class="bar"><i style="width:${(el/DWELL_MS*100).toFixed(1)}%"></i></div></div>`}
+      else status+=`<div class="note">今天的點都踩完了，好厲害！</div>`}}
+  const log=all.filter(s=>S.checkins[s.id]).sort((a,b)=>S.checkins[a.id].t-S.checkins[b.id].t);
+  const groups=TRIP.map(d=>`<div class="daygroup"><h3><span>DAY ${d.n}</span>${md(d.date)}・${esc(d.city)}</h3><div class="stamps">${dayStops(d.n).map((s,i)=>{const c=S.checkins[s.id];const rot=((s.id.length*37+i*23)%18)-9;
+    return `<button class="stamp${c?" got c"+((d.n+i)%4):""}${S._fresh===s.id?" new":""}" style="--rot:${c?rot:0}deg;transform:rotate(${c?rot:0}deg)" data-act="${c?"stampinfo":"checkin"}" data-id="${s.id}" aria-label="${esc(s.zh)}${c?" 已打卡 "+ckTime(c,s):" 尚未打卡，點一下手動打卡"}">
+     <span class="sn">${esc(s.zh.replace(/（.*）/,""))}</span><span class="sd">${c?`${md(ymd(c.t,s.tz))}<br>${fmtT(c.t,s.tz)}`:"未踩點"}</span></button>`}).join("")}</div></div>`).join("");
+  $("#main").innerHTML=`<div class="view">
+   <div class="card"><div class="passport-head"><svg viewBox="0 0 80 80" aria-hidden="true"><rect x="12" y="6" width="56" height="68" rx="8" fill="${CO}" ${K}/><circle cx="40" cy="34" r="13" fill="${YA}" ${K}/><path d="M27 34h26M40 21c-6 7-6 19 0 26M40 21c6 7 6 19 0 26" fill="none" ${K2}/><rect x="26" y="56" width="28" height="6" rx="3" fill="${WH}" ${K2}/></svg>
+   <div style="flex:1;min-width:0"><div class="label">我的踩點護照</div><div><span class="big num">${got}</span> <span class="muted">/ ${total} 個點</span></div><div class="bar"><i style="width:${total?got/total*100:0}%"></i></div></div></div></div>
+   <div class="card"><div class="gps-head"><span class="dot${S.gps&&S.lastPos&&!S.gpsErr?" live":""}"></span><div><div>自動踩點</div><div class="small muted">景點範圍內停留滿 10 分鐘就自動蓋章</div></div>
+   <button class="switch" role="switch" aria-checked="${S.gps}" aria-label="自動踩點" data-act="gps"></button></div>
+   ${S.gps?status:""}
+   ${S.gps?`<div class="row" style="margin-top:12px;gap:12px"><button class="switch" role="switch" aria-checked="${S.wake}" aria-label="保持螢幕常亮" data-act="wake" style="margin-left:0"></button><span class="small">遊覽時保持螢幕常亮（較耗電）</span></div>`:""}
+   <div class="note">每個章都會記下打卡時間。自動打卡記的是「抵達時間」，也就是開始停留的那一刻。iPhone 鎖螢幕時網頁會暫停定位，回到這頁會接續計時（離開不超過 30 分鐘）。</div></div>
+   <button class="addplace" data-act="addplace">${IC.pin}新增額外地點，當場打卡</button>
+   <div class="card"><div class="label" style="margin-bottom:4px">足跡時間軸・依打卡時間排序</div><div class="log">${log.length?log.map(s=>{const c=S.checkins[s.id];
+     return `<button class="logrow" data-act="stampinfo" data-id="${s.id}" style="background:none;border-left:0;border-right:0;border-top:0;text-align:left;width:100%"><div class="when"><b class="num">${fmtT(c.t,s.tz)}</b>${md(ymd(c.t,s.tz))}</div><div class="wn">${esc(s.zh)}<div class="tz">D${s.day}・${TZN[s.tz]}時間</div></div><span class="mode ${c.mode}">${c.mode==="auto"?"自動":"手動"}</span></button>`}).join(""):`<div class="empty">${EMPTY_ILL}<b>還沒有足跡</b>出發後打的每一個卡，都會照時間排在這裡。</div>`}</div></div>
+   ${groups}</div>`;
+  S._fresh=null}
+function stampSheet(id){const s=getStop(id),c=S.checkins[id];
+  openSheet(`<h3>${esc(s.zh)}</h3><div class="note" style="margin-top:0">${c.mode==="auto"?"自動打卡（停留滿 10 分鐘）":"手動打卡"}<br><span style="font-size:22px">${md(ymd(c.t,s.tz))}（${wk(ymd(c.t,s.tz))}） ${fmtT(c.t,s.tz)}</span>　${TZN[s.tz]}時間</div>
+   <div class="field"><label for="s-time">修改打卡時間（${TZN[s.tz]}時間）</label><input id="s-time" type="datetime-local" class="input" value="${toInput(c.t,s.tz)}"></div>
+   <button class="btn b-yama btn-block" data-act="savetime" data-id="${id}">儲存時間</button>
+   ${s.lat!=null||s.custom?`<a class="btn b-mizu btn-block" href="${esc(gmPlace(s))}" target="_blank" rel="noopener">${IC.map}在 Google 地圖查看</a>`:""}
+   <button class="btn btn-block" data-act="unstamp" data-id="${id}">取消這個打卡</button>`)}
+
+/* ================= 記帳 ================= */
+const dayExp=n=>S.expenses.filter(e=>e.day===n).sort((a,b)=>b.t-a.t);
+const dayTotal=n=>dayExp(n).reduce((a,e)=>a+toTWD(e.amt,e.cur),0);
+const grand=()=>S.expenses.reduce((a,e)=>a+toTWD(e.amt,e.cur),0);
+const segHTML=(act,val)=>`<div class="seg" role="group">${Object.keys(CUR).map(c=>`<button data-act="${act}" data-cur="${c}" aria-pressed="${val===c}">${c==="EUR"?"€ 歐元":c==="USD"?"$ 美金":"NT$"}</button>`).join("")}</div>`;
+function itemHTML(e){const c=CAT[e.cat]||CAT.other;const conv=e.cur!==S.display?`<small>≈ ${money(fromTWD(toTWD(e.amt,e.cur),S.display),S.display)}</small>`:"";
+  return `<button class="item" data-act="editexp" data-id="${e.id}"><span class="cat-ic" style="background:${c.c}">${c.n.slice(0,2)}</span>
+   <span style="min-width:0"><span class="t">${esc(e.note||c.n)}</span><span class="s">${c.n}・D${e.day} ${fmtT(e.t,dayTZ(e.day))}</span></span><span class="a num">${money(e.amt,e.cur)}${conv}</span></button>`}
+function renderWallet(){const n=curDay(),d=TRIP[n-1],list=dayExp(n),t=dayTotal(n);
+  $("#main").innerHTML=`<div class="view">
+   <div class="card" style="background:var(--yama-l)"><div class="row between" style="flex-wrap:wrap;gap:10px"><div class="label">Day ${n}・${md(d.date)}（${wk(d.date)}）</div>${segHTML("display",S.display)}</div>
+   <div class="total-big num">${money(fromTWD(t,S.display),S.display)}</div>
+   <div class="total-sub num">${["TWD","EUR","USD"].filter(c=>c!==S.display).map(c=>"≈ "+money(fromTWD(t,c),c)).join("　")}</div>
+   <button class="btn b-coral btn-block" style="margin-top:14px" data-act="addexp">${IC.plus}記一筆</button></div>
+   <div class="card"><div class="label" style="margin-bottom:2px">${esc(d.city)}・${list.length} 筆</div>
+   <div class="list">${list.length?list.map(itemHTML).join(""):`<div class="empty">${EMPTY_ILL}<b>今天還沒有花費</b>買了咖啡、門票或伴手禮，按「記一筆」就好。</div>`}</div></div>
+   <div class="small muted" style="padding:0 4px">換算匯率：1 歐元 = ${S.rates.EUR} 台幣・1 美金 = ${S.rates.USD} 台幣（右上角設定可修改）</div></div>`}
+function expSheet(e){const isNew=!e;e=e||{amt:"",cur:S.inputCur||"EUR",cat:"food",note:"",day:curDay()};
+  openSheet(`<h3>${isNew?"記一筆花費":"編輯花費"}</h3>
+   <div class="field"><label for="f-amt">金額</label><input id="f-amt" class="input amount-in num" inputmode="decimal" placeholder="0.00" value="${e.amt}" autocomplete="off"></div>
+   <div class="field"><span class="flabel">幣別</span>${segHTML("fcur",e.cur)}</div>
+   <div class="field"><span class="flabel">類別</span><div class="catchips">${CATS.map(c=>`<button data-act="fcat" data-cat="${c.k}" aria-pressed="${e.cat===c.k}">${c.n}</button>`).join("")}</div></div>
+   <div class="two"><div class="field"><label for="f-note">備註</label><input id="f-note" class="input" placeholder="例：聖家堂咖啡" value="${esc(e.note)}" maxlength="40"></div>
+   <div class="field"><label for="f-day">日期</label><select id="f-day" class="input">${TRIP.map(d=>`<option value="${d.n}"${d.n===e.day?" selected":""}>D${d.n}・${md(d.date)}</option>`).join("")}</select></div></div>
+   <div class="small muted num" id="f-conv"></div>
+   <button class="btn b-coral btn-block" data-act="saveexp">${isNew?"記下來":"儲存修改"}</button>
+   ${isNew?"":`<button class="btn btn-block" data-act="delexp">刪除這筆</button>`}`,
+  root=>{root._exp={id:e.id,cur:e.cur,cat:e.cat};const conv=()=>{const a=parseFloat(root.querySelector("#f-amt").value);root.querySelector("#f-conv").textContent=a>0?["TWD","EUR","USD"].filter(c=>c!==root._exp.cur).map(c=>"≈ "+money(fromTWD(toTWD(a,root._exp.cur),c),c)).join("　"):""};
+   root.querySelector("#f-amt").addEventListener("input",conv);root._conv=conv;conv();if(isNew)setTimeout(()=>{const f=root.querySelector("#f-amt");f&&f.focus()},300)})}
+
+/* ================= 總明細 ================= */
+const shortMoney=v=>v>=10000?(v/1000).toFixed(0)+"k":v>=1000?(v/1000).toFixed(1)+"k":Math.round(v);
+function renderReport(){const G=grand(),D=S.display;
+  const byCat=CATS.map(c=>({c,v:S.expenses.filter(e=>(e.cat||"other")===c.k).reduce((a,e)=>a+toTWD(e.amt,e.cur),0)})).filter(x=>x.v>0).sort((a,b)=>b.v-a.v);
+  const byDay=TRIP.map(d=>dayTotal(d.n)),mx=Math.max(...byDay,1);
+  const byCur=["EUR","USD","TWD"].map(c=>({c,v:S.expenses.filter(e=>e.cur===c).reduce((a,e)=>a+e.amt,0)}));
+  const days=TRIP.filter(d=>dayExp(d.n).length);
+  $("#main").innerHTML=`<div class="view">
+   <div class="card" style="background:var(--coral-l)"><div class="row between" style="flex-wrap:wrap;gap:10px"><div class="label">旅程總花費・${S.expenses.length} 筆</div>${segHTML("display",D)}</div>
+   <div class="total-big num">${money(fromTWD(G,D),D)}</div><div class="total-sub num">平均每天 ${money(fromTWD(G/10,D),D)}</div></div>
+   <div class="card"><div class="label" style="margin-bottom:8px">實際付出的幣別</div><div class="curgrid">${byCur.map(x=>`<div class="curbox"><div class="k">${x.c==="EUR"?"歐元":x.c==="USD"?"美金":"台幣"}</div><div class="v num">${money(x.v,x.c)}</div></div>`).join("")}</div></div>
+   <div class="card"><div class="label">每日花費（${D==="TWD"?"台幣":D==="EUR"?"歐元":"美金"}）</div><div class="vbars">${byDay.map((v,i)=>`<div class="vbar${i+1===curDay()?" sel":""}"><em>${v?shortMoney(fromTWD(v,D)):""}</em>${v?`<i style="height:${(v/mx*82).toFixed(1)}%"></i>`:""}</div>`).join("")}</div>
+   <div class="vlabs">${TRIP.map(d=>`<span>D${d.n}</span>`).join("")}</div></div>
+   <div class="card"><div class="label" style="margin-bottom:10px">類別占比</div>${byCat.length?`<div class="hbars">${byCat.map(x=>`<div class="hbar"><div class="lab"><span>${x.c.n}・${(x.v/G*100).toFixed(0)}%</span><span class="num">${money(fromTWD(x.v,D),D)}</span></div><div class="track"><i style="width:${(x.v/byCat[0].v*100).toFixed(1)}%;background:${x.c.c}"></i></div></div>`).join("")}</div>`:`<div class="empty">${EMPTY_ILL}<b>還沒有資料</b>開始記帳後，這裡會分出餐飲、購物、交通各花多少。</div>`}</div>
+   ${days.map(d=>`<div class="card"><div class="row between"><div class="label">D${d.n}・${md(d.date)} ${esc(d.city)}</div><span class="num">${money(fromTWD(dayTotal(d.n),D),D)}</span></div><div class="list">${dayExp(d.n).map(itemHTML).join("")}</div></div>`).join("")}
+   <button class="btn btn-block" data-act="exportcsv">匯出花費明細（CSV，可用 Excel／Numbers 開）</button></div>`}
+
+/* ================= 匯出 ================= */
+async function saveFile(name,text){const data="﻿"+text;
+  try{if(window.claude&&window.claude.use){const d=await window.claude.use("downloads");if(d){await d.save({filename:name,data});toast("已儲存 "+name);return}}}catch(e){if(e&&e.code==="declined")return}
+  try{const b=new Blob([data],{type:"text/csv;charset=utf-8"}),u=URL.createObjectURL(b),a=document.createElement("a");a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);toast("已下載 "+name)}catch(e){toast("這個環境無法下載檔案")}}
+const csvCell=v=>{v=String(v??"");return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
+function exportMap(){const rows=[["名稱","地址或說明","Day","日期","緯度","經度","類型","打卡狀態","打卡時間(當地)"]];
+  allStops().filter(s=>s.lat!=null).forEach(s=>{const c=S.checkins[s.id];rows.push([s.zh,s.custom?(s.addr||s.desc||""):s.es+"｜"+s.desc,"Day "+s.day,s.date,s.lat,s.lng,s.custom?"額外地點":"行程景點",c?(c.mode==="auto"?"自動打卡":"手動打卡"):"未打卡",c?ymd(c.t,s.tz)+" "+fmtT(c.t,s.tz)+" "+TZN[s.tz]:""])});
+  saveFile("西班牙踩點地圖.csv",rows.map(r=>r.map(csvCell).join(",")).join("\n"));
+  openSheet(`<h3>匯入 Google「我的地圖」</h3><div class="note" style="margin-top:0;font-size:14px;line-height:1.8">
+   1. 用電腦打開 Google 我的地圖（mymaps.google.com），按「建立新地圖」<br>2. 在圖層按「匯入」，選剛下載的〈西班牙踩點地圖.csv〉<br>3. 位置欄勾「緯度」「經度」，標題欄選「名稱」<br>4. 樣式選「依 Day 分組」，每天會是不同顏色<br>5. 之後在 iPhone 的 Google 地圖 › 已儲存 › 地圖，就能看到這張地圖</div>
+   <div class="small muted">旅途中打卡後再匯出一次，打卡時間和額外地點都會一起帶進去。</div><button class="btn b-coral btn-block" data-act="closesheet">知道了</button>`)}
+function exportCSV(){const rows=[["Day","日期","時間(當地)","類別","備註","金額","幣別","換算台幣"]];
+  S.expenses.slice().sort((a,b)=>a.day-b.day||a.t-b.t).forEach(e=>rows.push(["D"+e.day,TRIP[e.day-1].date,fmtT(e.t,dayTZ(e.day)),(CAT[e.cat]||CAT.other).n,e.note||"",e.amt,e.cur,Math.round(toTWD(e.amt,e.cur))]));
+  rows.push([]);rows.push(["","","","","合計","","TWD",Math.round(grand())]);
+  saveFile("西班牙旅費明細.csv",rows.map(r=>r.map(csvCell).join(",")).join("\n"))}
+
+/* ================= 出團資訊 ================= */
+const phone=(label,num,raw)=>`<div class="row between" style="gap:10px;padding:8px 0;border-bottom:2px dashed color-mix(in srgb,var(--ink) 20%,transparent)"><div style="min-width:0"><div class="small muted">${label}</div><a href="tel:${raw}" style="font-size:17px;text-decoration:none;user-select:all">${num}</a></div><button class="pill" data-act="copy" data-v="${raw}">複製</button></div>`;
+function infoSheet(){const R=S.rooms||{},P=S.pack||{};const done=PACK.filter(x=>P[x]).length;
+  openSheet(`<h3>出團資訊・E 車</h3>
+   <div class="card" style="background:var(--coral-l);padding:14px"><div class="label">集合</div><div style="font-size:18px">12/01（二）20:30</div><div>桃園機場第二航廈 3 樓・23 號櫃檯前</div><div class="small muted">全團 109 人，找「華友小旗幟」和領隊會合。</div></div>
+   <div class="card" style="padding:6px 14px">
+    ${phone("E 車領隊・王若嵐","0926-283-983","0926283983")}
+    ${phone("華友旅行緊急聯絡人・王辰曦","0916-156-257","0916156257")}
+    ${phone("外交部旅外國人急難救助（24 小時）","+886-800-085-095","+886800085095")}
+    ${phone("阿聯酋航空・桃園機場","+886-3-393-2888","+88633932888")}
+    <div class="small muted" style="padding:8px 0">從西班牙打回台灣手機：00 + 886 + 手機號碼去掉開頭的 0</div></div>
+   <div class="label">飯店與房號</div>
+   ${Object.entries(HOTELS).map(([k,H])=>`<div class="card" style="padding:14px"><div class="row between" style="align-items:flex-start;gap:10px"><div style="min-width:0"><div>${esc(H.name)}</div><div class="small muted">${esc(H.en)}・${esc(H.dates)}</div></div>
+     <div style="flex:none;width:96px"><label class="small muted" for="room-${k}">房號</label><input id="room-${k}" class="input num" data-room="${k}" value="${esc(R[k]||"")}" placeholder="—" inputmode="numeric" style="padding:6px 10px"></div></div>
+     <div class="small" style="margin-top:6px;overflow-wrap:anywhere">${esc(H.addr)}</div>
+     <div class="stop-acts"><a class="pill" href="tel:${H.tel.replace(/\s/g,"")}">${esc(H.tel)}</a><button class="pill" data-act="copy" data-v="${esc(H.addr)}">複製地址</button><a class="pill" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(H.en+", "+H.addr)}" target="_blank" rel="noopener">${IC.map}地圖</a></div></div>`).join("")}
+   <div class="card" style="background:var(--mizu-l);padding:14px"><div class="label">天氣與時差</div>
+    <div>白天約 14°C、早晚接近 2°C，乾冷。內層排汗衣＋毛衣＋防風外套，洋蔥式穿法，帶好走的鞋。</div>
+    <div style="margin-top:6px">西班牙比台灣<b style="font-weight:400;background:var(--yama);padding:0 4px;border-radius:6px">慢 7 小時</b>。餐廳的小菜和瓶裝水都要另外收費。</div></div>
+   <div class="card" style="background:var(--yama-l);padding:14px"><div class="label">行李規定</div>
+    <div class="small" style="line-height:1.8">・託運：經濟艙 1 件，最重 25 公斤，三邊合計 203 公分<br>・手提：1 件，最重 7 公斤，55 × 38 × 22 公分<br>・行動電源：每人最多 1 個（10000mAh 以下），只能隨身，機上禁止使用<br>・鋰電池不能放託運<br>・液體：單瓶 100ml 以下，裝進透明夾鏈袋，限 1 袋<br>・行李箱綁上「華友行李束帶或吊牌」</div></div>
+   <div class="card" style="padding:14px"><div class="row between"><div class="label">行前清單</div><span class="small">${done} / ${PACK.length}</span></div>
+    <div class="catchips" style="margin-top:8px">${PACK.map(x=>`<button data-act="pack" data-v="${esc(x)}" aria-pressed="${!!P[x]}">${P[x]?"✓ ":""}${esc(x)}</button>`).join("")}</div></div>
+   <button class="btn b-coral btn-block" data-act="closesheet">好的</button>`,
+  root=>{root.querySelectorAll("[data-room]").forEach(inp=>inp.addEventListener("input",()=>{S.rooms=S.rooms||{};S.rooms[inp.dataset.room]=inp.value.trim();save()}))})}
+async function copyText(v){try{await navigator.clipboard.writeText(v);toast("已複製："+v)}catch(e){toast(v)}}
+
+/* ================= 設定 ================= */
+function settingsSheet(){openSheet(`<h3>設定</h3>
+  <div class="field"><span class="flabel">匯率（1 外幣 = ? 台幣）</span><div class="two">
+   <div><input id="r-eur" class="input num" inputmode="decimal" value="${S.rates.EUR}" aria-label="歐元匯率"><div class="small muted" style="margin-top:4px">歐元 EUR</div></div>
+   <div><input id="r-usd" class="input num" inputmode="decimal" value="${S.rates.USD}" aria-label="美金匯率"><div class="small muted" style="margin-top:4px">美金 USD</div></div></div>
+   <div class="small muted" style="margin-top:6px">預設為 2026/10 中旬市場匯率，出發前可改成你實際換匯的價格。</div></div>
+  <button class="btn b-yama btn-block" data-act="saverates">儲存匯率</button>
+  <div class="setlist"><button class="btn b-mizu" data-act="info">出團資訊：集合、領隊電話、飯店房號、行李規定</button><div class="label">動畫</div>
+   <button class="btn" data-act="playintro">播放「歡迎出國」開場動畫</button><button class="btn" data-act="playoutro">播放「歡迎回國」結束動畫</button>
+   <div class="label" style="margin-top:6px">匯出</div>
+   <button class="btn" data-act="exportmap">匯出踩點地圖（Google 我的地圖用）</button><button class="btn" data-act="exportcsv">匯出花費明細 CSV</button>
+   <div class="label" style="margin-top:6px">資料</div><button class="btn" data-act="resetarm">清除所有打卡、地點與花費</button></div>
+  <div class="note">資料只存在這支手機的瀏覽器裡。請固定用同一個網址、同一個瀏覽器開啟；清除 Safari 網站資料會一起清掉紀錄，回國前可以先匯出 CSV 備份。</div>`)}
+
+/* ================= Sheet ================= */
+let sheetRoot=null;
+function openSheet(html,mount){closeSheet(true);const L=$("#layer");L.innerHTML=`<div class="backdrop" data-act="closesheet"></div><div class="sheet" role="dialog" aria-modal="true"><div class="sheet-in"><div class="grab"></div><button class="sheet-x" data-act="closesheet" aria-label="關閉">×</button>${html}</div></div>`;
+  sheetRoot=L.querySelector(".sheet");const r=sheetRoot;requestAnimationFrame(()=>{const b=L.querySelector(".backdrop");b&&b.classList.add("show");r.classList.add("show")});mount&&mount(sheetRoot)}
+function closeSheet(instant){const L=$("#layer");if(!L.firstChild)return;if(instant){L.innerHTML="";sheetRoot=null;return}
+  const b=L.querySelector(".backdrop"),r=sheetRoot;b&&b.classList.remove("show");r&&r.classList.remove("show");sheetRoot=null;setTimeout(()=>{if(!sheetRoot)L.innerHTML=""},250)}
+
+/* ================= 開場／結束動畫 ================= */
+const SPAIN_SCENE=`<svg class="scene" viewBox="0 0 400 170" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+  <path d="M-4 120 Q100 96 200 112 T404 104 V174 H-4z" fill="${TA}" ${K}/>
+  ${mill(56,118,.9,20)}${mill(108,108,.75,50)}
+  <g transform="translate(232 112)">${[[-28,-56],[-10,-74],[12,-74],[30,-56]].map(([x,t])=>`<path d="M${x-9} 0 V${t+26} Q${x} ${t-6} ${x+9} ${t+26} V0Z" fill="${YA}" ${K}/><circle cx="${x}" cy="${t+6}" r="4" fill="${CO}" ${K2}/>`).join("")}<rect x="-44" y="-16" width="88" height="18" fill="${YAL}" ${K}/></g>
+  <rect x="304" y="70" width="80" height="40" fill="${YA}" ${K}/>${[310,336,362].map(x=>`<path d="M${x} 110 V88 a8 8 0 0 1 16 0 V110" fill="${MIL}" ${K2}/>`).join("")}
+  <path d="M-4 150 Q120 132 210 146 T404 140 V174 H-4z" fill="${YA}" ${K}/></svg>`;
+const HOME_SCENE=`<svg class="scene" viewBox="0 0 400 170" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+  <path d="M30 128 l30 -46 30 46z" fill="${TAL}" ${K}/><path d="M72 128 l38 -58 38 58z" fill="${TA}" ${K}/>
+  <path d="M-4 128 Q100 112 200 124 T404 118 V174 H-4z" fill="${TA}" ${K}/>${t101(300,126,1.15)}
+  <path d="M-4 152 Q120 136 210 148 T404 144 V174 H-4z" fill="${CO}" ${K}/></svg>`;
+const cl=(t,l,s)=>`<svg class="cl" style="top:${t};left:${l};width:${90*s}px;height:${66*s}px" viewBox="-14 -26 62 46" aria-hidden="true">${cloud(0,0)}</svg>`;
+function playIntro(){closeSheet(true);const el=document.createElement("div");el.className="cine intro";el.setAttribute("role","dialog");el.setAttribute("aria-label","歡迎出國");
+  el.innerHTML=`<svg style="position:absolute;top:calc(36px + env(safe-area-inset-top,0px));left:20px;width:70px;height:70px" viewBox="0 0 60 60" aria-hidden="true">${sun(30,30,14)}</svg>
+   ${cl("13%","56%",1.1)}${cl("30%","6%",.8)}${SPAIN_SCENE}<svg class="flyer" viewBox="-6 -24 116 62" aria-hidden="true">${plane(0,0,1,0)}</svg>
+   <button class="skip" data-close>略過</button>
+   <div class="panel"><div class="bigstamp"><b>ESPAÑA</b><span>2026.12.02</span><span>ENTRADA</span></div>
+    <div class="hola">¡Hola, España!</div><div class="zh">歡迎出國</div><div class="sub">SEGOVIA・TOLEDO・ÁVILA・MADRID・BARCELONA</div>
+    <div class="ticket"><div class="tm"><div class="meta">登機證・第二梯・E 車</div><div class="route">TPE → MAD</div><div class="meta">12/01 23:00 起飛・12/02 12:40 抵達</div></div><div class="ts">EK367<br>EK141<br>10 天</div></div>
+    <button class="btn b-coral go" data-close>開始踩點</button></div>`;
+  document.body.appendChild(el);S.introAt=Date.now();save();
+  const close=()=>{el.classList.add("hide");setTimeout(()=>el.remove(),500)};el.querySelectorAll("[data-close]").forEach(b=>b.onclick=close)}
+function playOutro(){closeSheet(true);const got=allStops().filter(s=>S.checkins[s.id]).length;const el=document.createElement("div");el.className="cine outro";el.setAttribute("role","dialog");el.setAttribute("aria-label","歡迎回國");
+  el.innerHTML=`${cl("12%","8%",.9)}${cl("26%","64%",1)}${HOME_SCENE}<svg class="lander" viewBox="-6 -24 116 62" aria-hidden="true">${plane(0,0,1,0)}</svg>
+   <button class="skip" data-close>略過</button>
+   <div class="panel"><div class="bigstamp" style="background:${MI};box-shadow:inset 0 0 0 4px ${MI},inset 0 0 0 6.5px ${INK}"><b>TAIWAN</b><span>2026.12.10</span><span>歡迎回家</span></div>
+    <div class="hola">¡Hasta pronto!</div><div class="zh">歡迎回國</div><div class="sub">DXB → TPE・EK366・12/10 15:35</div>
+    <div class="stats"><div><b>10</b><span>天</span></div><div><b>${got}</b><span>個踩點</span></div><div><b>${shortMoney(grand())}</b><span>台幣花費</span></div></div>
+    <button class="btn b-coral go" data-close>收進回憶</button></div>`;
+  document.body.appendChild(el);S.outroShown=true;save();
+  el.querySelectorAll("[data-close]").forEach(b=>b.onclick=()=>{el.classList.add("hide");setTimeout(()=>el.remove(),500);if(S.ui.tab!=="stamps"){S.ui.tab="stamps";save();render()}})}
+
+/* ================= 事件 ================= */
+function arm(t,label,fn){if(t.dataset.armed){fn()}else{t.dataset.armed="1";t.textContent=label;t.classList.add("b-coral")}}
+document.addEventListener("click",ev=>{const t=ev.target.closest("[data-act],[data-tab],[data-day]");if(!t)return;
+  if(t.dataset.tab){S.ui.tab=t.dataset.tab;save();render();window.scrollTo(0,0);return}
+  if(t.dataset.day&&!t.dataset.act){S.ui.day=+t.dataset.day;save();render();return}
+  const a=t.dataset.act,id=t.dataset.id;
+  switch(a){
+   case "checkin":checkIn(id,"manual",S.lastPos);render();break;
+   case "stampinfo":stampSheet(id);break;
+   case "savetime":{const s=getStop(id),v=sheetRoot.querySelector("#s-time").value,ms=fromInput(v,s.tz);if(!v||isNaN(ms)){toast("請選擇日期和時間");break}S.checkins[id].t=ms;save();closeSheet();render();toast("打卡時間改為 "+ckTime(S.checkins[id],s));break}
+   case "unstamp":arm(t,"再按一次確認取消",()=>{delete S.checkins[id];save();closeSheet();render();toast("已取消打卡")});break;
+   case "addplace":placeSheet();break;
+   case "editplace":placeSheet(S.custom.find(c=>c.id===id));break;
+   case "useloc":useLoc(t);break;
+   case "saveplace":savePlace();break;
+   case "delplace":arm(t,"再按一次確認刪除地點",()=>{S.custom=S.custom.filter(c=>c.id!==id);delete S.checkins[id];delete S.dwell[id];save();closeSheet();render();toast("已刪除地點")});break;
+   case "gps":S.gps=!S.gps;save();if(S.gps)startGPS();else stopGPS();render();break;
+   case "wake":S.wake=!S.wake;save();if(S.wake)holdWake();else releaseWake();render();break;
+   case "gowallet":S.ui.tab="wallet";save();render();window.scrollTo(0,0);break;
+   case "display":S.display=t.dataset.cur;save();render();break;
+   case "addexp":expSheet();break;
+   case "editexp":expSheet(S.expenses.find(e=>e.id===id));break;
+   case "fcur":sheetRoot._exp.cur=t.dataset.cur;sheetRoot.querySelectorAll('[data-act="fcur"]').forEach(b=>b.setAttribute("aria-pressed",b===t));sheetRoot._conv();break;
+   case "fcat":sheetRoot._exp.cat=t.dataset.cat;sheetRoot.querySelectorAll('[data-act="fcat"]').forEach(b=>b.setAttribute("aria-pressed",b===t));break;
+   case "saveexp":{const r=sheetRoot,amt=parseFloat(r.querySelector("#f-amt").value.replace(",","."));if(!(amt>0)){toast("請輸入大於 0 的金額");r.querySelector("#f-amt").focus();break}
+     const rec={amt:Math.round(amt*100)/100,cur:r._exp.cur,cat:r._exp.cat,note:r.querySelector("#f-note").value.trim(),day:+r.querySelector("#f-day").value};
+     if(r._exp.id)Object.assign(S.expenses.find(e=>e.id===r._exp.id),rec);else S.expenses.push(Object.assign({id:"e"+Date.now().toString(36)+Math.random().toString(36).slice(2,5),t:Date.now()},rec));
+     S.inputCur=rec.cur;save();closeSheet();render();toast("已記下 "+money(rec.amt,rec.cur));break}
+   case "delexp":arm(t,"再按一次確認刪除",()=>{S.expenses=S.expenses.filter(e=>e.id!==sheetRoot._exp.id);save();closeSheet();render();toast("已刪除")});break;
+   case "closesheet":{const wasInfo=sheetRoot&&sheetRoot.querySelector("[data-room]");closeSheet();if(wasInfo)render();break}
+   case "info":infoSheet();break;
+   case "copy":copyText(t.dataset.v);break;
+   case "pack":{S.pack=S.pack||{};const v=t.dataset.v;S.pack[v]=!S.pack[v];save();const on=S.pack[v];t.setAttribute("aria-pressed",on);t.textContent=(on?"✓ ":"")+v;
+     const c=sheetRoot&&sheetRoot.querySelector(".card:last-of-type .row .small");if(c)c.textContent=PACK.filter(x=>S.pack[x]).length+" / "+PACK.length;break}
+   case "saverates":{const e=parseFloat(sheetRoot.querySelector("#r-eur").value),u=parseFloat(sheetRoot.querySelector("#r-usd").value);if(!(e>0&&u>0)){toast("匯率要是大於 0 的數字");break}S.rates={EUR:e,USD:u};save();closeSheet();render();toast("匯率已更新");break}
+   case "playintro":playIntro();break;
+   case "playoutro":playOutro();break;
+   case "exportmap":exportMap();break;
+   case "exportcsv":exportCSV();break;
+   case "resetarm":arm(t,"再按一次：確定清除全部紀錄",()=>{const keep={rates:S.rates,display:S.display};S=Object.assign(JSON.parse(JSON.stringify(DEF)),keep,{introAt:Date.now()});save();stopGPS();closeSheet();render();toast("已清除")});break;
+  }});
+$("#btnSettings").addEventListener("click",settingsSheet);
+$("#btnInfo").addEventListener("click",infoSheet);
+function render(){document.querySelectorAll(".tab").forEach(b=>b.setAttribute("aria-selected",b.dataset.tab===S.ui.tab));renderChips();
+  ({plan:renderPlan,stamps:renderStamps,wallet:renderWallet,report:renderReport})[S.ui.tab]()}
+
+/* ================= 啟動 ================= */
+renderClock();render();
+setInterval(()=>{renderClock();if(S.ui.tab==="stamps"&&S.gps&&!sheetRoot)renderStamps();if(!S.outroShown&&Date.now()>=HOME)playOutro()},30000);
+if(S.gps)startGPS();
+const now=Date.now();
+if(now>=HOME&&!S.outroShown)setTimeout(playOutro,300);
+else if(now<HOME&&now-(S.introAt||0)>6*3600e3)setTimeout(playIntro,200);
+})();
+</script>
+
+</body></html>
